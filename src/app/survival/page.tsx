@@ -36,7 +36,7 @@ export default function SurvivalIndexPage() {
                 </p>
                 <p className="text-xs text-zinc-500 mt-0.5">{desc}</p>
               </div>
-              <span className="text-zinc-400 text-lg flex-shrink-0">→</span>
+              <span className="text-zinc-600 dark:text-zinc-400 text-lg flex-shrink-0">→</span>
             </Link>
           ))}
         </div>

@@ -173,10 +173,10 @@ export default function PeriodicTableGame() {
         </button>
 
         {/* Study table toggle */}
-        <div className="border-t border-white/10 pt-5 flex flex-col gap-4">
+        <div className="border-t border-black/10 dark:border-white/10 pt-5 flex flex-col gap-4">
           <button
             onClick={() => setStudyOpen((o) => !o)}
-            className="flex items-center gap-2 text-sm font-medium text-zinc-400 hover:text-zinc-200 transition-colors self-start"
+            className="flex items-center gap-2 text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors self-start"
           >
             <span className={`transition-transform duration-200 ${studyOpen ? 'rotate-90' : ''}`}>▶</span>
             {studyOpen ? 'Hide study table' : 'Study the periodic table first'}
@@ -202,17 +202,17 @@ export default function PeriodicTableGame() {
         <div className="flex flex-col items-center text-center gap-2">
           <div className="text-7xl font-bold tracking-tight">{pct}%</div>
           <p className="text-xl font-semibold">{score} / {ELEMENTS.length} correct</p>
-          <p className="text-zinc-400">{message}</p>
+          <p className="text-zinc-600 dark:text-zinc-400">{message}</p>
         </div>
 
         {missedEls.length > 0 && (
-          <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-            <p className="text-sm font-medium text-zinc-400 mb-3">Missed ({missedEls.length})</p>
+          <div className="rounded-xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 p-4">
+            <p className="text-sm font-medium text-zinc-600 dark:text-zinc-400 mb-3">Missed ({missedEls.length})</p>
             <div className="flex flex-wrap gap-2">
               {missedEls.map((e) => (
                 <span
                   key={e.n}
-                  className="text-xs px-2 py-1 rounded bg-white/10 text-zinc-300"
+                  className="text-xs px-2 py-1 rounded bg-black/10 dark:bg-white/10 text-zinc-700 dark:text-zinc-300"
                 >
                   {e.sym} — {e.name}
                 </span>
@@ -224,7 +224,7 @@ export default function PeriodicTableGame() {
         <div className="flex gap-3 justify-center">
           <button
             onClick={restart}
-            className="px-5 py-2.5 rounded-lg border border-white/20 font-medium hover:border-white/40 transition-colors"
+            className="px-5 py-2.5 rounded-lg border border-black/20 dark:border-white/20 font-medium hover:border-black/40 dark:hover:border-white/40 transition-colors"
           >
             Play Again
           </button>
@@ -234,10 +234,10 @@ export default function PeriodicTableGame() {
         </div>
 
         {/* Study table on done screen */}
-        <div className="border-t border-white/10 pt-5 flex flex-col gap-4">
+        <div className="border-t border-black/10 dark:border-white/10 pt-5 flex flex-col gap-4">
           <button
             onClick={() => setStudyOpen((o) => !o)}
-            className="flex items-center gap-2 text-sm font-medium text-zinc-400 hover:text-zinc-200 transition-colors self-start"
+            className="flex items-center gap-2 text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors self-start"
           >
             <span className={`transition-transform duration-200 ${studyOpen ? 'rotate-90' : ''}`}>▶</span>
             {studyOpen ? 'Hide study table' : 'Review the full periodic table'}
@@ -259,26 +259,26 @@ export default function PeriodicTableGame() {
   return (
     <div className="flex flex-col gap-4">
       {/* Header */}
-      <div className="flex items-center justify-between text-sm text-zinc-400">
+      <div className="flex items-center justify-between text-sm text-zinc-600 dark:text-zinc-400">
         <div className="flex items-center gap-2">
           <span>{index + 1} / {queue.length}</span>
         </div>
         <span>{score} correct</span>
       </div>
-      <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+      <div className="h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
         <div className="h-full bg-indigo-500 rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
       </div>
 
       {/* Prompt */}
-      <div className="rounded-xl border border-white/10 bg-white/5 px-6 py-4 text-center">
+      <div className="rounded-xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 px-6 py-4 text-center">
         <p className="text-xs text-zinc-500 uppercase tracking-widest mb-1">Find the element</p>
         <p className="text-2xl font-bold">{target.name}</p>
         <p className="text-sm mt-1" style={{ color: CATEGORY_COLORS[target.cat] }}>
           {CATEGORY_LABELS[target.cat]}
         </p>
         <p className="h-5 mt-2 text-sm font-medium">
-          {clickResult === 'correct' && <span className="text-green-400">✓ Correct!</span>}
-          {clickResult === 'wrong' && <span className="text-red-400">✗ Wrong — it&apos;s shown in red</span>}
+          {clickResult === 'correct' && <span className="text-green-700 dark:text-green-400">✓ Correct!</span>}
+          {clickResult === 'wrong' && <span className="text-red-600 dark:text-red-400">✗ Wrong — it&apos;s shown in red</span>}
         </p>
       </div>
 

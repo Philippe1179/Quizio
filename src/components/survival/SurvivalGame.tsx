@@ -126,7 +126,7 @@ export default function SurvivalGame({
             <div className="relative">
               <span className="text-4xl font-bold tabular-nums">{streak}</span>
               {showPlus && (
-                <span className="absolute inset-x-0 -top-5 text-center text-green-400 font-bold pointer-events-none animate-float-up">
+                <span className="absolute inset-x-0 -top-5 text-center text-green-700 dark:text-green-400 font-bold pointer-events-none animate-float-up">
                   +1
                 </span>
               )}
@@ -169,7 +169,7 @@ export default function SurvivalGame({
           {phase === 'answered' && (
             <div ref={feedbackRef} className="flex flex-col gap-3">
               {current.explanation && (
-                <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-zinc-300 leading-relaxed">
+                <div className="rounded-xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 px-4 py-3 text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
                   {current.explanation}
                 </div>
               )}
@@ -183,17 +183,17 @@ export default function SurvivalGame({
         <div
           className={`fixed bottom-0 left-0 right-0 z-50 border-t px-4 py-3 flex items-center justify-between gap-4 animate-fade-in ${
             selected && isCorrectAnswer(selected, current)
-              ? 'border-green-500/30 bg-green-950/90'
-              : 'border-red-500/30 bg-red-950/90'
+              ? 'border-green-500/30 bg-green-100/95 dark:bg-green-950/90'
+              : 'border-red-500/30 bg-red-100/95 dark:bg-red-950/90'
           }`}
           style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
         >
-          <p className={`font-semibold text-sm ${selected && isCorrectAnswer(selected, current) ? 'text-green-400' : 'text-red-400'}`}>
+          <p className={`font-semibold text-sm ${selected && isCorrectAnswer(selected, current) ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
             {selected && isCorrectAnswer(selected, current) ? 'Correct!' : `Answer: ${current.answer}`}
           </p>
           <button
             onClick={handleNext}
-            className="px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 font-medium transition-colors text-sm shrink-0"
+            className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-500 active:bg-indigo-700 font-medium transition-colors text-sm shrink-0"
           >
             {selected && isCorrectAnswer(selected, current) ? 'Next Question' : 'See Results'}
           </button>
@@ -214,12 +214,12 @@ export default function SurvivalGame({
           {survived ? 'You Survived!' : 'Game Over'}
         </h2>
         {newBest && (
-          <span className="text-xs font-semibold px-3 py-1 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">
+          <span className="text-xs font-semibold px-3 py-1 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30">
             🎉 New personal best!
           </span>
         )}
         <div className="mt-1">
-          <p className="text-6xl font-bold tabular-nums text-indigo-400">{streak}</p>
+          <p className="text-6xl font-bold tabular-nums text-indigo-600 dark:text-indigo-400">{streak}</p>
           <p className="text-sm text-zinc-500 mt-1">
             {survived
               ? `Perfect — all ${streak} questions answered correctly`
@@ -238,7 +238,7 @@ export default function SurvivalGame({
           <p className="text-sm font-semibold text-green-500 dark:text-green-400">{current.answer}</p>
           <p className="text-xs text-zinc-500 mt-0.5 leading-relaxed">{current.question}</p>
           {current.explanation && (
-            <p className="text-xs text-zinc-400 mt-2 leading-relaxed border-t border-white/5 pt-2">{current.explanation}</p>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-2 leading-relaxed border-t border-black/5 dark:border-white/5 pt-2">{current.explanation}</p>
           )}
           {current.geoName && <CountryMap geoName={current.geoName} />}
         </div>
@@ -257,17 +257,17 @@ export default function SurvivalGame({
                 <div
                   key={entry.userId}
                   className={`flex items-center gap-3 rounded-xl border px-4 py-3 ${
-                    isYou ? 'border-indigo-500/40 bg-indigo-950/20' : 'border-black/10 dark:border-white/10'
+                    isYou ? 'border-indigo-500/40 bg-indigo-500/10 dark:bg-indigo-950/20' : 'border-black/10 dark:border-white/10'
                   }`}
                 >
-                  <span className="w-6 text-center text-sm font-bold text-zinc-400 flex-shrink-0">
+                  <span className="w-6 text-center text-sm font-bold text-zinc-600 dark:text-zinc-400 flex-shrink-0">
                     {medal(i + 1)}
                   </span>
-                  <span className={`flex-1 text-sm font-medium truncate ${isYou ? 'text-indigo-400' : ''}`}>
+                  <span className={`flex-1 text-sm font-medium truncate ${isYou ? 'text-indigo-600 dark:text-indigo-400' : ''}`}>
                     {entry.username ?? 'Anonymous'}
-                    {isYou && <span className="ml-2 text-xs text-indigo-400">you</span>}
+                    {isYou && <span className="ml-2 text-xs text-indigo-600 dark:text-indigo-400">you</span>}
                   </span>
-                  <span className="text-xl font-bold tabular-nums text-indigo-400 flex-shrink-0">
+                  <span className="text-xl font-bold tabular-nums text-indigo-600 dark:text-indigo-400 flex-shrink-0">
                     {entry.score}
                   </span>
                 </div>

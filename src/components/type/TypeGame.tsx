@@ -151,17 +151,17 @@ export default function TypeGame({
         <div className="flex flex-col items-center text-center gap-3 py-4">
           <div className="text-7xl font-bold tracking-tight">{pct}%</div>
           <p className="text-xl font-semibold">{score} / {deck.length} correct</p>
-          <p className="text-zinc-400">{message}</p>
+          <p className="text-zinc-600 dark:text-zinc-400">{message}</p>
           <div className="flex gap-3 mt-4">
             <button
               onClick={restart}
-              className="px-5 py-2.5 rounded-lg border border-white/20 font-medium hover:border-white/40 transition-colors"
+              className="px-5 py-2.5 rounded-lg border border-black/20 dark:border-white/20 font-medium hover:border-black/40 dark:hover:border-white/40 transition-colors"
             >
               Play Again
             </button>
             <Link
               href={`/categories/${category}`}
-              className="px-5 py-2.5 rounded-lg bg-white/10 font-medium hover:bg-white/15 transition-colors"
+              className="px-5 py-2.5 rounded-lg bg-black/10 dark:bg-white/10 font-medium hover:bg-black/15 dark:hover:bg-white/15 transition-colors"
             >
               Choose Mode
             </Link>
@@ -174,16 +174,16 @@ export default function TypeGame({
             <div
               key={i}
               className={`rounded-xl p-4 border text-sm ${
-                r.correct ? 'border-green-500/20 bg-green-950/20' : 'border-red-500/20 bg-red-950/20'
+                r.correct ? 'border-green-500/20 bg-green-500/10 dark:bg-green-950/20' : 'border-red-500/20 bg-red-500/10 dark:bg-red-950/20'
               }`}
             >
-              <p className="text-zinc-300 mb-1">{r.question}</p>
+              <p className="text-zinc-700 dark:text-zinc-300 mb-1">{r.question}</p>
               {r.correct ? (
-                <p className="text-green-400 font-medium">✓ {r.userAnswer}</p>
+                <p className="text-green-700 dark:text-green-400 font-medium">✓ {r.userAnswer}</p>
               ) : (
                 <div className="flex flex-col gap-0.5">
-                  <p className="text-red-400">✗ You wrote: {r.userAnswer}</p>
-                  <p className="text-zinc-400">Answer: {r.correctAnswer}</p>
+                  <p className="text-red-600 dark:text-red-400">✗ You wrote: {r.userAnswer}</p>
+                  <p className="text-zinc-600 dark:text-zinc-400">Answer: {r.correctAnswer}</p>
                 </div>
               )}
             </div>
@@ -195,25 +195,25 @@ export default function TypeGame({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between text-sm text-zinc-400">
+      <div className="flex items-center justify-between text-sm text-zinc-600 dark:text-zinc-400">
         <div className="flex items-center gap-2">
           <span>Question {index + 1} of {deck.length}</span>
           {resumed && (
-            <span className="text-xs text-indigo-400 border border-indigo-500/30 rounded px-1.5 py-0.5">
+            <span className="text-xs text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 rounded px-1.5 py-0.5">
               resumed
             </span>
           )}
         </div>
         <span>{score} correct</span>
       </div>
-      <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+      <div className="h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
         <div
           className="h-full bg-indigo-500 rounded-full transition-all duration-500"
           style={{ width: `${(index / deck.length) * 100}%` }}
         />
       </div>
 
-      <div className="rounded-2xl border border-white/10 bg-white/5 p-8 text-center">
+      <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 p-8 text-center">
         <p className="text-xl font-semibold leading-snug">{current.question}</p>
       </div>
 
@@ -226,12 +226,12 @@ export default function TypeGame({
           onKeyDown={handleKeyDown}
           disabled={submitted}
           placeholder="Type your answer..."
-          className={`w-full rounded-xl px-5 py-4 text-lg font-medium bg-white/5 border outline-none transition-all ${
+          className={`w-full rounded-xl px-5 py-4 text-lg font-medium bg-black/5 dark:bg-white/5 border outline-none transition-all ${
             !submitted
-              ? 'border-white/10 focus:border-indigo-500/60 placeholder:text-zinc-600'
+              ? 'border-black/10 dark:border-white/10 focus:border-indigo-500/60 placeholder:text-zinc-600'
               : correct
-              ? 'border-green-500/60 bg-green-950/20 text-green-300'
-              : 'border-red-500/60 bg-red-950/20 text-red-300'
+              ? 'border-green-500/60 bg-green-500/10 dark:bg-green-950/20 text-green-700 dark:text-green-300'
+              : 'border-red-500/60 bg-red-500/10 dark:bg-red-950/20 text-red-700 dark:text-red-300'
           }`}
         />
 
@@ -246,16 +246,16 @@ export default function TypeGame({
         ) : (
           <div className="flex flex-col gap-3">
             {correct ? (
-              <p className="text-center text-green-400 font-medium">✓ Correct!</p>
+              <p className="text-center text-green-700 dark:text-green-400 font-medium">✓ Correct!</p>
             ) : (
-              <p className="text-center text-red-400">
+              <p className="text-center text-red-600 dark:text-red-400">
                 ✗ The answer was:{' '}
-                <span className="font-semibold text-zinc-200">{current.answer}</span>
+                <span className="font-semibold text-zinc-800 dark:text-zinc-200">{current.answer}</span>
               </p>
             )}
             <button
               onClick={next}
-              className="w-full py-3 rounded-xl border border-white/20 font-medium hover:border-white/40 transition-colors"
+              className="w-full py-3 rounded-xl border border-black/20 dark:border-white/20 font-medium hover:border-black/40 dark:hover:border-white/40 transition-colors"
             >
               {index + 1 >= deck.length ? 'See Results' : 'Next →'}
             </button>

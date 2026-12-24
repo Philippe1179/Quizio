@@ -67,10 +67,10 @@ export default function AuthModal({ onClose }: { onClose: () => void }) {
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
         onClick={onClose}
       />
-      <div className="relative w-full max-w-sm rounded-2xl border border-white/10 bg-[#13111f] p-6 shadow-2xl">
+      <div className="relative w-full max-w-sm rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#13111f] p-6 shadow-2xl">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-zinc-500 hover:text-zinc-200 transition-colors"
+          className="absolute top-4 right-4 text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
@@ -80,13 +80,13 @@ export default function AuthModal({ onClose }: { onClose: () => void }) {
         </h2>
 
         {/* Tabs */}
-        <div className="flex gap-1 mb-5 p-1 bg-white/5 rounded-lg">
+        <div className="flex gap-1 mb-5 p-1 bg-black/5 dark:bg-white/5 rounded-lg">
           {(['signin', 'signup'] as Tab[]).map((t) => (
             <button
               key={t}
               onClick={() => switchTab(t)}
               className={`flex-1 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                tab === t ? 'bg-white/10 text-white' : 'text-zinc-400 hover:text-zinc-200'
+                tab === t ? 'bg-black/10 dark:bg-white/10 text-zinc-900 dark:text-white' : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'
               }`}
             >
               {t === 'signin' ? 'Sign in' : 'Sign up'}
@@ -98,16 +98,16 @@ export default function AuthModal({ onClose }: { onClose: () => void }) {
         <button
           onClick={handleGoogle}
           disabled={loading}
-          className="w-full flex items-center justify-center gap-3 py-2.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 transition-colors font-medium text-sm disabled:opacity-50"
+          className="w-full flex items-center justify-center gap-3 py-2.5 rounded-xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 transition-colors font-medium text-sm disabled:opacity-50"
         >
           <GoogleIcon />
           Continue with Google
         </button>
 
         <div className="flex items-center gap-3 my-4">
-          <div className="h-px flex-1 bg-white/10" />
+          <div className="h-px flex-1 bg-black/10 dark:bg-white/10" />
           <span className="text-xs text-zinc-500">or</span>
-          <div className="h-px flex-1 bg-white/10" />
+          <div className="h-px flex-1 bg-black/10 dark:bg-white/10" />
         </div>
 
         {/* Email/password form */}
@@ -118,7 +118,7 @@ export default function AuthModal({ onClose }: { onClose: () => void }) {
               placeholder="Your name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-xl px-4 py-2.5 bg-white/5 border border-white/10 outline-none focus:border-indigo-500/60 placeholder:text-zinc-600 text-sm transition-colors"
+              className="w-full rounded-xl px-4 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 outline-none focus:border-indigo-500/60 placeholder:text-zinc-600 text-sm transition-colors"
             />
           )}
           <input
@@ -127,7 +127,7 @@ export default function AuthModal({ onClose }: { onClose: () => void }) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="w-full rounded-xl px-4 py-2.5 bg-white/5 border border-white/10 outline-none focus:border-indigo-500/60 placeholder:text-zinc-600 text-sm transition-colors"
+            className="w-full rounded-xl px-4 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 outline-none focus:border-indigo-500/60 placeholder:text-zinc-600 text-sm transition-colors"
           />
           <input
             type="password"
@@ -136,9 +136,9 @@ export default function AuthModal({ onClose }: { onClose: () => void }) {
             onChange={(e) => setPassword(e.target.value)}
             required
             minLength={6}
-            className="w-full rounded-xl px-4 py-2.5 bg-white/5 border border-white/10 outline-none focus:border-indigo-500/60 placeholder:text-zinc-600 text-sm transition-colors"
+            className="w-full rounded-xl px-4 py-2.5 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 outline-none focus:border-indigo-500/60 placeholder:text-zinc-600 text-sm transition-colors"
           />
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
           <button
             type="submit"
             disabled={loading}

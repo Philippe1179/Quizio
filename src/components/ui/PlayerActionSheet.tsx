@@ -97,10 +97,10 @@ export default function PlayerActionSheet({
     <div
       ref={cardRef}
       style={{ position: 'fixed', top, left, width: CARD_W, zIndex: 50 }}
-      className="bg-zinc-900 border border-white/15 rounded-xl shadow-2xl overflow-hidden"
+      className="bg-white dark:bg-zinc-900 border border-black/15 dark:border-white/15 rounded-xl shadow-2xl overflow-hidden"
     >
-      <div className="flex items-center gap-2.5 px-3.5 py-3 border-b border-white/5">
-        <div className="w-7 h-7 rounded-full bg-indigo-500/20 flex items-center justify-center text-xs font-bold text-indigo-400 flex-shrink-0">
+      <div className="flex items-center gap-2.5 px-3.5 py-3 border-b border-black/5 dark:border-white/5">
+        <div className="w-7 h-7 rounded-full bg-indigo-500/20 flex items-center justify-center text-xs font-bold text-indigo-600 dark:text-indigo-400 flex-shrink-0">
           {player.username.charAt(0).toUpperCase()}
         </div>
         <p className="font-semibold text-sm truncate flex-1">{player.username}</p>
@@ -109,7 +109,7 @@ export default function PlayerActionSheet({
       <div className="flex flex-col p-1">
         <button
           onClick={handleViewProfile}
-          className="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-white/5 transition-colors text-left w-full"
+          className="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-left w-full"
         >
           <span className="text-sm w-4 text-center">👤</span>
           <span className="text-sm font-medium">View Profile</span>
@@ -134,10 +134,10 @@ export default function PlayerActionSheet({
             <button
               onClick={handleAddFriend}
               disabled={addStatus === 'sending'}
-              className="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-white/5 transition-colors text-left w-full disabled:opacity-60"
+              className="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-left w-full disabled:opacity-60"
             >
               <span className="text-sm w-4 text-center">➕</span>
-              <span className={`text-sm font-medium ${addStatus === 'error' ? 'text-red-400' : ''}`}>
+              <span className={`text-sm font-medium ${addStatus === 'error' ? 'text-red-600 dark:text-red-400' : ''}`}>
                 {addStatus === 'sending' ? 'Sending…' : addStatus === 'error' ? 'Try again' : 'Add Friend'}
               </span>
             </button>

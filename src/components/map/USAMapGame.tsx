@@ -162,28 +162,28 @@ export default function USAMapGame() {
   if (phase === 'select') {
     return (
       <div className="flex flex-col gap-6">
-        <p className="text-zinc-400">Choose how you want to play:</p>
+        <p className="text-zinc-600 dark:text-zinc-400">Choose how you want to play:</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <button
             onClick={() => startGame('click')}
-            className="group rounded-xl border border-white/10 bg-white/5 p-6 text-left hover:border-indigo-500/40 hover:bg-indigo-950/20 transition-all"
+            className="group rounded-xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 p-6 text-left hover:border-indigo-500/40 hover:bg-indigo-500/10 dark:hover:bg-indigo-950/20 transition-all"
           >
             <p className="text-lg font-bold mb-2">Find the State</p>
-            <p className="text-sm text-zinc-400">
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">
               A state name is shown — click the correct state on the map.
             </p>
           </button>
           <button
             onClick={() => startGame('name')}
-            className="group rounded-xl border border-white/10 bg-white/5 p-6 text-left hover:border-indigo-500/40 hover:bg-indigo-950/20 transition-all"
+            className="group rounded-xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 p-6 text-left hover:border-indigo-500/40 hover:bg-indigo-500/10 dark:hover:bg-indigo-950/20 transition-all"
           >
             <p className="text-lg font-bold mb-2">Name the State</p>
-            <p className="text-sm text-zinc-400">
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">
               A state is highlighted on the map — type its name.
             </p>
           </button>
         </div>
-        <Link href="/" className="text-sm text-zinc-500 hover:text-zinc-300 transition-colors">
+        <Link href="/" className="text-sm text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors">
           ← Back to home
         </Link>
       </div>
@@ -198,17 +198,17 @@ export default function USAMapGame() {
       <div className="flex flex-col items-center text-center gap-4 py-8">
         <div className="text-7xl font-bold tracking-tight">{pct}%</div>
         <p className="text-xl font-semibold">{score} / {queue.length} correct</p>
-        <p className="text-zinc-400">{message}</p>
+        <p className="text-zinc-600 dark:text-zinc-400">{message}</p>
         <div className="flex gap-3 mt-6 flex-wrap justify-center">
           <button
             onClick={() => startGame(mode)}
-            className="px-5 py-2.5 rounded-lg border border-white/20 font-medium hover:border-white/40 transition-colors"
+            className="px-5 py-2.5 rounded-lg border border-black/20 dark:border-white/20 font-medium hover:border-black/40 dark:hover:border-white/40 transition-colors"
           >
             Play Again
           </button>
           <button
             onClick={() => setPhase('select')}
-            className="px-5 py-2.5 rounded-lg bg-white/10 font-medium hover:bg-white/15 transition-colors"
+            className="px-5 py-2.5 rounded-lg bg-black/10 dark:bg-white/10 font-medium hover:bg-black/15 dark:hover:bg-white/15 transition-colors"
           >
             Change Mode
           </button>
@@ -226,11 +226,11 @@ export default function USAMapGame() {
   return (
     <div className="flex flex-col gap-4">
       {/* Header */}
-      <div className="flex items-center justify-between text-sm text-zinc-400">
+      <div className="flex items-center justify-between text-sm text-zinc-600 dark:text-zinc-400">
         <span>{index + 1} / {queue.length}</span>
         <span>{score} correct</span>
       </div>
-      <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+      <div className="h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
         <div
           className="h-full bg-indigo-500 rounded-full transition-all duration-500"
           style={{ width: `${progress}%` }}
@@ -239,23 +239,23 @@ export default function USAMapGame() {
 
       {/* Prompt */}
       {mode === 'click' ? (
-        <div className="rounded-xl border border-white/10 bg-white/5 px-6 py-4 text-center">
+        <div className="rounded-xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 px-6 py-4 text-center">
           <p className="text-xs text-zinc-500 uppercase tracking-widest mb-1">Find the state</p>
           <p className="text-2xl font-bold">{target}</p>
           <p className="text-sm mt-2 h-5">
-            {clickResult === 'correct' && <span className="text-green-400">✓ Correct!</span>}
-            {clickResult === 'wrong' && <span className="text-red-400">✗ Wrong — state highlighted in red</span>}
+            {clickResult === 'correct' && <span className="text-green-700 dark:text-green-400">✓ Correct!</span>}
+            {clickResult === 'wrong' && <span className="text-red-600 dark:text-red-400">✗ Wrong — state highlighted in red</span>}
           </p>
         </div>
       ) : (
-        <div className="rounded-xl border border-indigo-500/30 bg-indigo-950/20 px-6 py-4 text-center">
-          <p className="text-xs text-indigo-400 uppercase tracking-widest mb-1">Name the highlighted state</p>
-          <p className="text-sm text-zinc-400">The indigo state on the map — what is it called?</p>
+        <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 dark:bg-indigo-950/20 px-6 py-4 text-center">
+          <p className="text-xs text-indigo-600 dark:text-indigo-400 uppercase tracking-widest mb-1">Name the highlighted state</p>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">The indigo state on the map — what is it called?</p>
         </div>
       )}
 
       {/* Map */}
-      <div className="rounded-xl overflow-hidden border border-white/10 bg-[#12102a]">
+      <div className="rounded-xl overflow-hidden border border-black/10 dark:border-white/10 bg-[#12102a]">
         <ComposableMap
           projection="geoAlbersUsa"
           style={{ width: '100%', height: 'auto' }}
@@ -303,12 +303,12 @@ export default function USAMapGame() {
             }}
             disabled={submitted}
             placeholder="Type the state name..."
-            className={`w-full rounded-xl px-5 py-4 text-lg font-medium bg-white/5 border outline-none transition-all ${
+            className={`w-full rounded-xl px-5 py-4 text-lg font-medium bg-black/5 dark:bg-white/5 border outline-none transition-all ${
               !submitted
-                ? 'border-white/10 focus:border-indigo-500/60 placeholder:text-zinc-600'
+                ? 'border-black/10 dark:border-white/10 focus:border-indigo-500/60 placeholder:text-zinc-600'
                 : nameResult === 'correct'
-                ? 'border-green-500/60 bg-green-950/20 text-green-300'
-                : 'border-red-500/60 bg-red-950/20 text-red-300'
+                ? 'border-green-500/60 bg-green-500/10 dark:bg-green-950/20 text-green-700 dark:text-green-300'
+                : 'border-red-500/60 bg-red-500/10 dark:bg-red-950/20 text-red-700 dark:text-red-300'
             }`}
           />
           {!submitted ? (
@@ -322,15 +322,15 @@ export default function USAMapGame() {
           ) : (
             <div className="flex flex-col gap-3">
               {nameResult === 'correct' ? (
-                <p className="text-center text-green-400 font-medium">✓ Correct!</p>
+                <p className="text-center text-green-700 dark:text-green-400 font-medium">✓ Correct!</p>
               ) : (
-                <p className="text-center text-red-400">
-                  ✗ The answer was <span className="font-semibold text-zinc-200">{target}</span>
+                <p className="text-center text-red-600 dark:text-red-400">
+                  ✗ The answer was <span className="font-semibold text-zinc-800 dark:text-zinc-200">{target}</span>
                 </p>
               )}
               <button
                 onClick={advance}
-                className="w-full py-3 rounded-xl border border-white/20 font-medium hover:border-white/40 transition-colors"
+                className="w-full py-3 rounded-xl border border-black/20 dark:border-white/20 font-medium hover:border-black/40 dark:hover:border-white/40 transition-colors"
               >
                 {index + 1 >= queue.length ? 'See Results' : 'Next →'}
               </button>

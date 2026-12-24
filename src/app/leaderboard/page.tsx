@@ -33,9 +33,9 @@ function formatTime(seconds: number | null) {
 }
 
 function pctColor(pct: number) {
-  if (pct >= 80) return 'text-green-400';
-  if (pct >= 50) return 'text-amber-400';
-  return 'text-red-400';
+  if (pct >= 80) return 'text-green-700 dark:text-green-400';
+  if (pct >= 50) return 'text-amber-700 dark:text-amber-400';
+  return 'text-red-600 dark:text-red-400';
 }
 
 function getPastDays(todayUTC: string, count: number): string[] {
@@ -58,16 +58,16 @@ function DailyEntryRow({
   const clickable = !!entry.username && !!onPlayerClick;
 
   const baseCls = `flex items-center gap-4 rounded-xl border px-5 py-4 transition-colors ${
-    isYou ? 'border-indigo-500/40 bg-indigo-950/20' : 'border-black/10 dark:border-white/10'
+    isYou ? 'border-indigo-500/40 bg-indigo-500/10 dark:bg-indigo-950/20' : 'border-black/10 dark:border-white/10'
   }`;
 
   const inner = (
     <>
-      <span className="w-8 text-center text-sm font-bold text-zinc-400 flex-shrink-0">{medal(rank)}</span>
+      <span className="w-8 text-center text-sm font-bold text-zinc-600 dark:text-zinc-400 flex-shrink-0">{medal(rank)}</span>
       <div className="flex-1 min-w-0">
-        <p className={`font-medium text-sm truncate ${isYou ? 'text-indigo-400' : ''}`}>
+        <p className={`font-medium text-sm truncate ${isYou ? 'text-indigo-600 dark:text-indigo-400' : ''}`}>
           {entry.username ?? 'Anonymous'}
-          {isYou && <span className="ml-2 text-xs text-indigo-400">you</span>}
+          {isYou && <span className="ml-2 text-xs text-indigo-600 dark:text-indigo-400">you</span>}
         </p>
         <p className="text-xs text-zinc-500 mt-0.5">
           {entry.score} / {entry.total} correct{formatTime(entry.timeTaken) ? ` · ${formatTime(entry.timeTaken)}` : ''}
@@ -84,7 +84,7 @@ function DailyEntryRow({
           const r = e.currentTarget.getBoundingClientRect();
           onPlayerClick({ username: entry.username!, userId: entry.userId, x: r.left, y: r.bottom });
         }}
-        className={`${baseCls} hover:border-white/30 w-full text-left`}
+        className={`${baseCls} hover:border-black/30 dark:hover:border-white/30 w-full text-left`}
       >
         {inner}
       </button>
@@ -216,14 +216,14 @@ function LeaderboardPageInner() {
     if (friendsLoading) return (
       <div className="flex flex-col gap-3">
         {[...Array(3)].map((_, i) => (
-          <div key={i} className="h-16 rounded-xl border border-white/10 animate-pulse bg-white/5" />
+          <div key={i} className="h-16 rounded-xl border border-black/10 dark:border-white/10 animate-pulse bg-black/5 dark:bg-white/5" />
         ))}
       </div>
     );
     return (
-      <div className="rounded-xl border border-white/10 p-10 text-center flex flex-col gap-2">
+      <div className="rounded-xl border border-black/10 dark:border-white/10 p-10 text-center flex flex-col gap-2">
         <p className="text-zinc-500 text-sm">None of your friends have scores here yet.</p>
-        <Link href="/friends" className="text-sm text-indigo-400 hover:text-indigo-300 transition-colors">
+        <Link href="/friends" className="text-sm text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors">
           Manage friends &rarr;
         </Link>
       </div>
@@ -250,15 +250,15 @@ function LeaderboardPageInner() {
         </div>
 
         {/* Tab bar */}
-        <div className="flex border-b border-white/10">
+        <div className="flex border-b border-black/10 dark:border-white/10">
           {(['today', 'all-time', 'survival', 'typing'] as Tab[]).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
               className={`px-5 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px ${
                 tab === t
-                  ? 'border-indigo-500 text-white'
-                  : 'border-transparent text-zinc-500 hover:text-zinc-300'
+                  ? 'border-indigo-500 text-zinc-900 dark:text-white'
+                  : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
               }`}
             >
               {t === 'all-time' ? 'All-time' : t.charAt(0).toUpperCase() + t.slice(1)}
@@ -269,11 +269,11 @@ function LeaderboardPageInner() {
         {/* Friends filter */}
         {user && (
           <div className="flex items-center justify-between -mt-4">
-            <div className="flex items-center gap-1 bg-white/5 rounded-full p-1">
+            <div className="flex items-center gap-1 bg-black/5 dark:bg-white/5 rounded-full p-1">
               <button
                 onClick={() => setFriendsOnly(false)}
                 className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                  !friendsOnly ? 'bg-white/15 text-white' : 'text-zinc-500 hover:text-zinc-300'
+                  !friendsOnly ? 'bg-black/15 dark:bg-white/15 text-zinc-900 dark:text-white' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
                 }`}
               >
                 Everyone
@@ -281,13 +281,13 @@ function LeaderboardPageInner() {
               <button
                 onClick={() => setFriendsOnly(true)}
                 className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                  friendsOnly ? 'bg-indigo-600 text-white' : 'text-zinc-500 hover:text-zinc-300'
+                  friendsOnly ? 'bg-indigo-600 text-white' : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
                 }`}
               >
                 Friends
               </button>
             </div>
-            <Link href="/friends" className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors">
+            <Link href="/friends" className="text-xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors">
               Manage friends &rarr;
             </Link>
           </div>
@@ -300,13 +300,13 @@ function LeaderboardPageInner() {
               <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 px-5 py-4 flex items-center justify-between">
                 <div>
                   <p className="text-xs text-zinc-500 uppercase tracking-widest mb-1">Current streak</p>
-                  <p className="text-2xl font-bold text-amber-400">
+                  <p className="text-2xl font-bold text-amber-700 dark:text-amber-400">
                     {streak.currentStreak} {streak.currentStreak === 1 ? 'day' : 'days'}
                   </p>
                 </div>
                 <div className="text-right">
                   <p className="text-xs text-zinc-500 uppercase tracking-widest mb-1">Longest</p>
-                  <p className="text-2xl font-bold text-zinc-300">{streak.longestStreak} days</p>
+                  <p className="text-2xl font-bold text-zinc-700 dark:text-zinc-300">{streak.longestStreak} days</p>
                 </div>
               </div>
             )}
@@ -317,16 +317,16 @@ function LeaderboardPageInner() {
               {todayLoading ? (
                 <div className="flex flex-col gap-3">
                   {[...Array(5)].map((_, i) => (
-                    <div key={i} className="h-16 rounded-xl border border-white/10 animate-pulse bg-white/5" />
+                    <div key={i} className="h-16 rounded-xl border border-black/10 dark:border-white/10 animate-pulse bg-black/5 dark:bg-white/5" />
                   ))}
                 </div>
               ) : (() => {
                 const filtered = filterByFriends(entries);
                 if (filtered.length === 0) {
                   return friendsOnly ? <FriendsEmptyState /> : (
-                    <div className="rounded-xl border border-white/10 p-12 text-center flex flex-col gap-3">
+                    <div className="rounded-xl border border-black/10 dark:border-white/10 p-12 text-center flex flex-col gap-3">
                       <p className="text-zinc-500">No scores yet for today</p>
-                      <Link href="/daily" className="text-sm text-indigo-400 hover:text-indigo-300 transition-colors">
+                      <Link href="/daily" className="text-sm text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors">
                         Be the first to play &rarr;
                       </Link>
                     </div>
@@ -350,7 +350,7 @@ function LeaderboardPageInner() {
             {allTimeLoading ? (
               <div className="flex flex-col gap-3">
                 {[...Array(5)].map((_, i) => (
-                  <div key={i} className="h-16 rounded-xl border border-white/10 animate-pulse bg-white/5" />
+                  <div key={i} className="h-16 rounded-xl border border-black/10 dark:border-white/10 animate-pulse bg-black/5 dark:bg-white/5" />
                 ))}
               </div>
             ) : (() => {
@@ -362,29 +362,29 @@ function LeaderboardPageInner() {
                     {filtered.map((entry, i) => {
                       const isYou = user?.uid === entry.userId;
                       const baseCls = `flex items-center gap-4 rounded-xl border px-5 py-4 transition-colors ${
-                        isYou ? 'border-indigo-500/40 bg-indigo-950/20' : 'border-black/10 dark:border-white/10'
+                        isYou ? 'border-indigo-500/40 bg-indigo-500/10 dark:bg-indigo-950/20' : 'border-black/10 dark:border-white/10'
                       }`;
                       const inner = (
                         <>
-                          <span className="w-8 text-center text-sm font-bold text-zinc-400 flex-shrink-0">{medal(i + 1)}</span>
+                          <span className="w-8 text-center text-sm font-bold text-zinc-600 dark:text-zinc-400 flex-shrink-0">{medal(i + 1)}</span>
                           <div className="flex-1 min-w-0">
-                            <p className={`font-medium text-sm truncate ${isYou ? 'text-indigo-400' : ''}`}>
+                            <p className={`font-medium text-sm truncate ${isYou ? 'text-indigo-600 dark:text-indigo-400' : ''}`}>
                               {entry.username ?? 'Anonymous'}
-                              {isYou && <span className="ml-2 text-xs text-indigo-400">you</span>}
+                              {isYou && <span className="ml-2 text-xs text-indigo-600 dark:text-indigo-400">you</span>}
                             </p>
                             {entry.currentStreak > 0 && (
-                              <p className="text-xs text-amber-400 mt-0.5">🔥 {entry.currentStreak} day streak active</p>
+                              <p className="text-xs text-amber-700 dark:text-amber-400 mt-0.5">🔥 {entry.currentStreak} day streak active</p>
                             )}
                           </div>
                           <div className="text-right flex-shrink-0">
-                            <p className="text-2xl font-bold text-amber-400 tabular-nums">{entry.longestStreak}</p>
+                            <p className="text-2xl font-bold text-amber-700 dark:text-amber-400 tabular-nums">{entry.longestStreak}</p>
                             <p className="text-xs text-zinc-500">best streak</p>
                           </div>
                         </>
                       );
                       if (entry.username) {
                         return (
-                          <button key={entry.userId} onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setSelectedPlayer({ username: entry.username!, userId: entry.userId, x: r.left, y: r.bottom }); }} className={`${baseCls} hover:border-white/30 w-full text-left`}>
+                          <button key={entry.userId} onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setSelectedPlayer({ username: entry.username!, userId: entry.userId, x: r.left, y: r.bottom }); }} className={`${baseCls} hover:border-black/30 dark:hover:border-white/30 w-full text-left`}>
                             {inner}
                           </button>
                         );
@@ -401,7 +401,7 @@ function LeaderboardPageInner() {
                 <h2 className="text-xs font-semibold text-zinc-500 uppercase tracking-widest">Past Daily Challenges</h2>
                 <button
                   onClick={handleToggleAll}
-                  className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors"
+                  className="text-xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors"
                 >
                   {pastDates30.every((d) => expandedDates.has(d)) ? 'Hide all' : 'Show all'}
                 </button>
@@ -416,11 +416,11 @@ function LeaderboardPageInner() {
                     <div key={date} className="rounded-xl border border-black/10 dark:border-white/10 overflow-hidden">
                       <button
                         onClick={() => handleDateClick(date)}
-                        className="w-full flex items-center gap-3 px-5 py-3.5 hover:bg-white/5 transition-colors text-left"
+                        className="w-full flex items-center gap-3 px-5 py-3.5 hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-left"
                       >
                         <span className="flex-1 text-sm font-medium tabular-nums">{date}</span>
                         {userScore !== undefined && (
-                          <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 ${pctColor(userScore.entry.pct)}`}>
+                          <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 ${pctColor(userScore.entry.pct)}`}>
                             #{userScore.rank} · {userScore.entry.pct}%
                           </span>
                         )}
@@ -428,28 +428,28 @@ function LeaderboardPageInner() {
                       </button>
 
                       {isExpanded && (
-                        <div className="border-t border-white/10 px-5 py-4 flex flex-col gap-3">
+                        <div className="border-t border-black/10 dark:border-white/10 px-5 py-4 flex flex-col gap-3">
                           <Link
                             href={`/daily/${date}`}
-                            className="self-start text-xs font-medium text-indigo-400 hover:text-indigo-300 transition-colors"
+                            className="self-start text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors"
                           >
                             Play this challenge &rarr;
                           </Link>
                           <div className="flex flex-col gap-2">
                             {isLoading ? (
                               [...Array(3)].map((_, i) => (
-                                <div key={i} className="h-12 rounded-lg bg-white/5 animate-pulse" />
+                                <div key={i} className="h-12 rounded-lg bg-black/5 dark:bg-white/5 animate-pulse" />
                               ))
                             ) : (() => {
                               const filtered = filterByFriends(dateEntries);
                               if (filtered.length === 0) return <p className="text-sm text-zinc-600 py-2">No scores for this day.</p>;
                               return filtered.slice(0, 10).map((entry, i) => {
                                 const isYou = user?.uid === entry.userId;
-                                const baseCls = `flex items-center gap-3 rounded-lg px-4 py-2.5 w-full text-left transition-colors ${isYou ? 'bg-indigo-950/30 border border-indigo-500/30' : 'bg-white/[0.03] hover:bg-white/[0.07]'}`;
+                                const baseCls = `flex items-center gap-3 rounded-lg px-4 py-2.5 w-full text-left transition-colors ${isYou ? 'bg-indigo-500/10 dark:bg-indigo-950/30 border border-indigo-500/30' : 'bg-white/[0.03] hover:bg-white/[0.07]'}`;
                                 const inner = (
                                   <>
                                     <span className="w-6 text-center text-xs font-bold text-zinc-500 flex-shrink-0">{medal(i + 1)}</span>
-                                    <p className={`flex-1 text-sm truncate ${isYou ? 'text-indigo-400 font-medium' : ''}`}>
+                                    <p className={`flex-1 text-sm truncate ${isYou ? 'text-indigo-600 dark:text-indigo-400 font-medium' : ''}`}>
                                       {entry.username ?? 'Anonymous'}
                                       {isYou && <span className="ml-2 text-xs">you</span>}
                                     </p>
@@ -482,7 +482,7 @@ function LeaderboardPageInner() {
           survivalLoading ? (
             <div className="flex flex-col gap-3">
               {[...Array(5)].map((_, i) => (
-                <div key={i} className="h-16 rounded-xl border border-white/10 animate-pulse bg-white/5" />
+                <div key={i} className="h-16 rounded-xl border border-black/10 dark:border-white/10 animate-pulse bg-black/5 dark:bg-white/5" />
               ))}
             </div>
           ) : (
@@ -503,26 +503,26 @@ function LeaderboardPageInner() {
                         {filtered.map((entry, i) => {
                           const isYou = user?.uid === entry.userId;
                           const baseCls = `flex items-center gap-4 rounded-xl border px-5 py-4 transition-colors ${
-                            isYou ? 'border-indigo-500/40 bg-indigo-950/20' : 'border-black/10 dark:border-white/10'
+                            isYou ? 'border-indigo-500/40 bg-indigo-500/10 dark:bg-indigo-950/20' : 'border-black/10 dark:border-white/10'
                           }`;
                           const inner = (
                             <>
-                              <span className="w-8 text-center text-sm font-bold text-zinc-400 flex-shrink-0">{medal(i + 1)}</span>
+                              <span className="w-8 text-center text-sm font-bold text-zinc-600 dark:text-zinc-400 flex-shrink-0">{medal(i + 1)}</span>
                               <div className="flex-1 min-w-0">
-                                <p className={`font-medium text-sm truncate ${isYou ? 'text-indigo-400' : ''}`}>
+                                <p className={`font-medium text-sm truncate ${isYou ? 'text-indigo-600 dark:text-indigo-400' : ''}`}>
                                   {entry.username ?? 'Anonymous'}
-                                  {isYou && <span className="ml-2 text-xs text-indigo-400">you</span>}
+                                  {isYou && <span className="ml-2 text-xs text-indigo-600 dark:text-indigo-400">you</span>}
                                 </p>
                               </div>
                               <div className="text-right flex-shrink-0">
-                                <p className="text-2xl font-bold tabular-nums text-red-400">{entry.score}</p>
+                                <p className="text-2xl font-bold tabular-nums text-red-600 dark:text-red-400">{entry.score}</p>
                                 <p className="text-xs text-zinc-500">streak</p>
                               </div>
                             </>
                           );
                           if (entry.username) {
                             return (
-                              <button key={entry.userId} onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setSelectedPlayer({ username: entry.username!, userId: entry.userId, x: r.left, y: r.bottom }); }} className={`${baseCls} hover:border-white/30 w-full text-left`}>
+                              <button key={entry.userId} onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setSelectedPlayer({ username: entry.username!, userId: entry.userId, x: r.left, y: r.bottom }); }} className={`${baseCls} hover:border-black/30 dark:hover:border-white/30 w-full text-left`}>
                                 {inner}
                               </button>
                             );
@@ -543,16 +543,16 @@ function LeaderboardPageInner() {
           typingLoading ? (
             <div className="flex flex-col gap-3">
               {[...Array(5)].map((_, i) => (
-                <div key={i} className="h-16 rounded-xl border border-white/10 animate-pulse bg-white/5" />
+                <div key={i} className="h-16 rounded-xl border border-black/10 dark:border-white/10 animate-pulse bg-black/5 dark:bg-white/5" />
               ))}
             </div>
           ) : (() => {
             const filtered = filterByFriends(typingEntries);
             if (filtered.length === 0) {
               return friendsOnly ? <FriendsEmptyState /> : (
-                <div className="rounded-xl border border-white/10 p-12 text-center flex flex-col gap-3">
+                <div className="rounded-xl border border-black/10 dark:border-white/10 p-12 text-center flex flex-col gap-3">
                   <p className="text-zinc-500">No scores yet</p>
-                  <Link href="/typing" className="text-sm text-indigo-400 hover:text-indigo-300 transition-colors">
+                  <Link href="/typing" className="text-sm text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors">
                     Be the first to play &rarr;
                   </Link>
                 </div>
@@ -565,15 +565,15 @@ function LeaderboardPageInner() {
                   {filtered.map((entry, i) => {
                     const isYou = user?.uid === entry.userId;
                     const baseCls = `flex items-center gap-4 rounded-xl border px-5 py-4 transition-colors ${
-                      isYou ? 'border-indigo-500/40 bg-indigo-950/20' : 'border-black/10 dark:border-white/10'
+                      isYou ? 'border-indigo-500/40 bg-indigo-500/10 dark:bg-indigo-950/20' : 'border-black/10 dark:border-white/10'
                     }`;
                     return (
                       <div key={entry.userId} className={baseCls}>
-                        <span className="w-8 text-center text-sm font-bold text-zinc-400 flex-shrink-0">{medal(i + 1)}</span>
+                        <span className="w-8 text-center text-sm font-bold text-zinc-600 dark:text-zinc-400 flex-shrink-0">{medal(i + 1)}</span>
                         <div className="flex-1 min-w-0">
-                          <p className={`font-medium text-sm truncate ${isYou ? 'text-indigo-400' : ''}`}>
+                          <p className={`font-medium text-sm truncate ${isYou ? 'text-indigo-600 dark:text-indigo-400' : ''}`}>
                             {entry.username ?? 'Anonymous'}
-                            {isYou && <span className="ml-2 text-xs text-indigo-400">you</span>}
+                            {isYou && <span className="ml-2 text-xs text-indigo-600 dark:text-indigo-400">you</span>}
                           </p>
                           <p className="text-xs text-zinc-500 mt-0.5">
                           {entry.attribution ?? 'Unknown passage'}

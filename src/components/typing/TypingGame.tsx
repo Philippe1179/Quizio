@@ -135,8 +135,8 @@ export default function TypingGame() {
     setTimeout(() => inputRef.current?.focus(), 50);
   }
 
-  const wpmColor = wpm >= 80 ? 'text-green-400' : wpm >= 50 ? 'text-amber-400' : 'text-white';
-  const accuracyColor = accuracy >= 95 ? 'text-green-400' : accuracy >= 80 ? 'text-amber-400' : 'text-red-400';
+  const wpmColor = wpm >= 80 ? 'text-green-700 dark:text-green-400' : wpm >= 50 ? 'text-amber-700 dark:text-amber-400' : 'text-zinc-900 dark:text-white';
+  const accuracyColor = accuracy >= 95 ? 'text-green-700 dark:text-green-400' : accuracy >= 80 ? 'text-amber-700 dark:text-amber-400' : 'text-red-600 dark:text-red-400';
   const progress = passage.text.length > 0 ? (typed.length / passage.text.length) * 100 : 0;
 
   if (done) {
@@ -149,7 +149,7 @@ export default function TypingGame() {
 
     return (
       <div className="flex flex-col gap-6 animate-fade-in">
-        <div className="rounded-xl border border-white/10 p-6 font-mono text-base leading-relaxed text-zinc-400 select-none">
+        <div className="rounded-xl border border-black/10 dark:border-white/10 p-6 font-mono text-base leading-relaxed text-zinc-600 dark:text-zinc-400 select-none">
           {passage.text}
           {passage.attribution && (
             <p className="text-xs text-zinc-600 mt-3">&mdash; {passage.attribution}</p>
@@ -157,33 +157,33 @@ export default function TypingGame() {
         </div>
 
         <div className="grid grid-cols-3 gap-4 text-center">
-          <div className="rounded-xl border border-white/10 p-4">
+          <div className="rounded-xl border border-black/10 dark:border-white/10 p-4">
             <p className={`text-4xl font-bold tabular-nums ${wpmColor}`}>{wpm}</p>
             <p className="text-xs text-zinc-500 mt-1 uppercase tracking-widest">WPM</p>
           </div>
-          <div className="rounded-xl border border-white/10 p-4">
+          <div className="rounded-xl border border-black/10 dark:border-white/10 p-4">
             <p className={`text-4xl font-bold tabular-nums ${accuracyColor}`}>{accuracy}%</p>
             <p className="text-xs text-zinc-500 mt-1 uppercase tracking-widest">Accuracy</p>
           </div>
-          <div className="rounded-xl border border-white/10 p-4">
-            <p className="text-4xl font-bold tabular-nums text-zinc-300">{formatTime(elapsedSeconds)}</p>
+          <div className="rounded-xl border border-black/10 dark:border-white/10 p-4">
+            <p className="text-4xl font-bold tabular-nums text-zinc-700 dark:text-zinc-300">{formatTime(elapsedSeconds)}</p>
             <p className="text-xs text-zinc-500 mt-1 uppercase tracking-widest">Time</p>
           </div>
         </div>
 
-        <p className="text-center text-zinc-400">{wpmMsg}</p>
+        <p className="text-center text-zinc-600 dark:text-zinc-400">{wpmMsg}</p>
         <p className="text-center text-xs text-zinc-600">Press Esc for a new passage</p>
 
         <div className="flex gap-3 flex-wrap justify-center">
           <button
             onClick={() => reset(passage)}
-            className="px-5 py-2.5 rounded-lg border border-white/20 font-medium hover:border-white/40 transition-colors"
+            className="px-5 py-2.5 rounded-lg border border-black/20 dark:border-white/20 font-medium hover:border-black/40 dark:hover:border-white/40 transition-colors"
           >
             Try Again
           </button>
           <button
             onClick={() => reset()}
-            className="px-5 py-2.5 rounded-lg bg-white/10 font-medium hover:bg-white/15 transition-colors"
+            className="px-5 py-2.5 rounded-lg bg-black/10 dark:bg-white/10 font-medium hover:bg-black/15 dark:hover:bg-white/15 transition-colors"
           >
             Next Passage
           </button>
@@ -200,14 +200,14 @@ export default function TypingGame() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+      <div className="h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
         <div
           className="h-full bg-indigo-500 rounded-full transition-all duration-100"
           style={{ width: `${progress}%` }}
         />
       </div>
 
-      <div className="flex items-center justify-between text-sm text-zinc-400">
+      <div className="flex items-center justify-between text-sm text-zinc-600 dark:text-zinc-400">
         <span className={`tabular-nums font-medium ${startTime ? wpmColor : ''}`}>
           {startTime ? `${wpm} WPM` : 'Start typing...'}
         </span>
@@ -221,7 +221,7 @@ export default function TypingGame() {
 
       <div
         className={`rounded-xl border p-6 cursor-text transition-colors ${
-          focused ? 'border-indigo-500/40' : 'border-white/10'
+          focused ? 'border-indigo-500/40' : 'border-black/10 dark:border-white/10'
         }`}
         onClick={() => inputRef.current?.focus()}
       >
@@ -229,13 +229,13 @@ export default function TypingGame() {
           {passage.text.split('').map((char, i) => {
             let cls: string;
             if (i < typed.length) {
-              cls = 'text-green-400';
+              cls = 'text-green-700 dark:text-green-400';
             } else if (i === typed.length) {
               cls = errorFlash
-                ? 'text-red-400 border-b-2 border-red-400'
+                ? 'text-red-600 dark:text-red-400 border-b-2 border-red-400'
                 : focused
-                ? 'text-white border-b-2 border-indigo-400'
-                : 'text-zinc-300';
+                ? 'text-zinc-900 dark:text-white border-b-2 border-indigo-400'
+                : 'text-zinc-700 dark:text-zinc-300';
             } else {
               cls = 'text-zinc-500';
             }
