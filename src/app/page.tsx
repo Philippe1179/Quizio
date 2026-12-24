@@ -23,13 +23,13 @@ const interactiveGames = [
   { href: '/map/world',   icon: Earth,    title: 'World Map',      description: 'Find countries on a blank world map',                     bestKey: 'world-map',  iconCls: 'text-teal-400',    cardCls: 'hover:border-teal-500/40 hover:bg-teal-500/5 hover:shadow-teal-500/10' },
   { href: '/flags',       icon: Flag,     title: 'Flag Quiz',      description: 'Identify countries from their flags',                     bestKey: 'flags',      iconCls: 'text-orange-400',  cardCls: 'hover:border-orange-500/40 hover:bg-orange-500/5 hover:shadow-orange-500/10' },
   { href: '/periodic',    icon: Atom,     title: 'Periodic Table', description: 'Find all 118 elements on an interactive periodic table',  bestKey: 'periodic',   iconCls: 'text-violet-400',  cardCls: 'hover:border-violet-500/40 hover:bg-violet-500/5 hover:shadow-violet-500/10' },
-  { href: '/presidents',  icon: Landmark, title: 'US Presidents',  description: 'Portrait quiz or type all 45 presidents from memory',     bestKey: 'presidents',  iconCls: 'text-amber-400',   cardCls: 'hover:border-amber-500/40 hover:bg-amber-500/5 hover:shadow-amber-500/10' },
+  { href: '/presidents',  icon: Landmark, title: 'US Presidents',  description: 'Portrait quiz or type all 45 presidents from memory',     bestKey: 'presidents',  iconCls: 'text-amber-700 dark:text-amber-400',   cardCls: 'hover:border-amber-500/40 hover:bg-amber-500/5 hover:shadow-amber-500/10' },
   { href: '/typing',      icon: Keyboard, title: 'Typing Speed',   description: 'Test your WPM with famous quotes. Fix mistakes to move on.', bestKey: 'typing-wpm', iconCls: 'text-sky-400',     cardCls: 'hover:border-sky-500/40 hover:bg-sky-500/5 hover:shadow-sky-500/10' },
 ];
 
 const categoryColors: Record<string, { iconCls: string; cardCls: string }> = {
-  countries:     { iconCls: 'text-indigo-400',  cardCls: 'hover:border-indigo-500/40  hover:bg-indigo-500/5  hover:shadow-indigo-500/10' },
-  history:       { iconCls: 'text-amber-400',   cardCls: 'hover:border-amber-500/40   hover:bg-amber-500/5   hover:shadow-amber-500/10'  },
+  countries:     { iconCls: 'text-indigo-600 dark:text-indigo-400',  cardCls: 'hover:border-indigo-500/40  hover:bg-indigo-500/5  hover:shadow-indigo-500/10' },
+  history:       { iconCls: 'text-amber-700 dark:text-amber-400',   cardCls: 'hover:border-amber-500/40   hover:bg-amber-500/5   hover:shadow-amber-500/10'  },
   science:       { iconCls: 'text-cyan-400',    cardCls: 'hover:border-cyan-500/40    hover:bg-cyan-500/5    hover:shadow-cyan-500/10'   },
   sports:        { iconCls: 'text-emerald-400', cardCls: 'hover:border-emerald-500/40 hover:bg-emerald-500/5 hover:shadow-emerald-500/10' },
   'pop-culture': { iconCls: 'text-pink-400',    cardCls: 'hover:border-pink-500/40    hover:bg-pink-500/5    hover:shadow-pink-500/10'   },
@@ -39,7 +39,7 @@ const baseCardClass = 'group relative border border-black/10 dark:border-white/1
 
 function BestBadge({ pct }: { pct: number | undefined }) {
   if (pct === undefined) return null;
-  const color = pct >= 80 ? 'text-green-400' : pct >= 50 ? 'text-amber-400' : 'text-red-400';
+  const color = pct >= 80 ? 'text-green-700 dark:text-green-400' : pct >= 50 ? 'text-amber-700 dark:text-amber-400' : 'text-red-600 dark:text-red-400';
   return (
     <span className={`absolute top-4 right-4 text-xs font-semibold tabular-nums ${color}`}>
       Best: {pct}%
@@ -192,7 +192,7 @@ export default function Home() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {categories.map(({ id, label, description }) => {
               const Icon = categoryIcons[id];
-              const { iconCls, cardCls } = categoryColors[id] ?? { iconCls: 'text-zinc-400', cardCls: '' };
+              const { iconCls, cardCls } = categoryColors[id] ?? { iconCls: 'text-zinc-600 dark:text-zinc-400', cardCls: '' };
               return (
                 <Link key={id} href={`/categories/${id}`} className={`${baseCardClass} ${cardCls}`}>
                   <BestBadge pct={bests[id]} />
@@ -215,14 +215,14 @@ export default function Home() {
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <span className="text-2xl">💀</span>
-                  <span className="text-xs font-semibold uppercase tracking-widest text-red-400">Survival Mode</span>
+                  <span className="text-xs font-semibold uppercase tracking-widest text-red-600 dark:text-red-400">Survival Mode</span>
                 </div>
                 <h2 className="text-2xl font-bold tracking-tight">One life. No mistakes.</h2>
                 <p className="text-sm text-zinc-500 mt-1.5 max-w-sm">
                   Pick a category and answer questions until you get one wrong. Your best streak is saved to the leaderboard.
                 </p>
               </div>
-              <span className="text-sm font-semibold text-red-400 group-hover:text-red-300 transition-colors whitespace-nowrap self-start sm:self-auto">
+              <span className="text-sm font-semibold text-red-600 dark:text-red-400 group-hover:text-red-700 dark:group-hover:text-red-300 transition-colors whitespace-nowrap self-start sm:self-auto">
                 Play →
               </span>
             </div>

@@ -22,9 +22,9 @@ function formatDate(date: Date): string {
 }
 
 function pctColor(pct: number): string {
-  if (pct >= 80) return 'text-green-400';
-  if (pct >= 50) return 'text-amber-400';
-  return 'text-red-400';
+  if (pct >= 80) return 'text-green-700 dark:text-green-400';
+  if (pct >= 50) return 'text-amber-700 dark:text-amber-400';
+  return 'text-red-600 dark:text-red-400';
 }
 
 export default function ProfilePage() {
@@ -85,12 +85,12 @@ export default function ProfilePage() {
           <section className="flex gap-4">
             <div className="flex-1 rounded-xl border border-amber-500/20 bg-amber-500/5 px-5 py-4">
               <p className="text-xs text-zinc-500 uppercase tracking-widest mb-1">Daily streak</p>
-              <p className="text-3xl font-bold text-amber-400">{streak.currentStreak} <span className="text-lg font-medium">days</span></p>
+              <p className="text-3xl font-bold text-amber-700 dark:text-amber-400">{streak.currentStreak} <span className="text-lg font-medium">days</span></p>
               <p className="text-xs text-zinc-500 mt-1">Longest: {streak.longestStreak} days</p>
             </div>
             <Link
               href="/daily"
-              className="flex-1 rounded-xl border border-white/10 px-5 py-4 hover:border-white/30 transition-colors flex flex-col justify-center"
+              className="flex-1 rounded-xl border border-black/10 dark:border-white/10 px-5 py-4 hover:border-black/30 dark:hover:border-white/30 transition-colors flex flex-col justify-center"
             >
               <p className="font-semibold text-sm">Today&apos;s Challenge</p>
               <p className="text-xs text-zinc-500 mt-1">Play to keep your streak →</p>
@@ -121,7 +121,7 @@ export default function ProfilePage() {
           {fetching ? (
             <div className="flex flex-col gap-3">
               {[...Array(5)].map((_, i) => (
-                <div key={i} className="h-16 rounded-xl border border-black/10 dark:border-white/10 animate-pulse bg-white/5" />
+                <div key={i} className="h-16 rounded-xl border border-black/10 dark:border-white/10 animate-pulse bg-black/5 dark:bg-white/5" />
               ))}
             </div>
           ) : scores.length === 0 ? (

@@ -85,7 +85,7 @@ export default function Nav({ backHref }: { backHref?: string }) {
             {!loading && !user && (
               <button
                 onClick={() => setModalOpen(true)}
-                className="text-sm font-medium px-4 py-1.5 rounded-lg border border-white/10 hover:border-white/30 transition-colors"
+                className="text-sm font-medium px-4 py-1.5 rounded-lg border border-black/10 dark:border-white/10 hover:border-black/30 dark:hover:border-white/30 transition-colors"
               >
                 Sign in
               </button>
@@ -113,8 +113,8 @@ export default function Nav({ backHref }: { backHref?: string }) {
                 </button>
 
                 {menuOpen && (
-                  <div className="absolute right-0 mt-2 w-52 rounded-xl border border-white/10 bg-[#13111f] shadow-xl py-2 z-40">
-                    <div className="px-4 py-2 border-b border-white/10">
+                  <div className="absolute right-0 mt-2 w-52 rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#13111f] shadow-xl py-2 z-40">
+                    <div className="px-4 py-2 border-b border-black/10 dark:border-white/10">
                       {(username ?? user.displayName) && (
                         <p className="text-sm font-medium truncate">{username ?? user.displayName}</p>
                       )}
@@ -123,7 +123,7 @@ export default function Nav({ backHref }: { backHref?: string }) {
                     <Link
                       href="/profile"
                       onClick={() => setMenuOpen(false)}
-                      className="w-full flex items-center gap-2 px-4 py-2 text-sm text-zinc-400 hover:text-white hover:bg-white/5 transition-colors"
+                      className="w-full flex items-center gap-2 px-4 py-2 text-sm text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
                     >
                       <User className="w-4 h-4" />
                       Profile
@@ -131,7 +131,7 @@ export default function Nav({ backHref }: { backHref?: string }) {
                     <Link
                       href="/friends"
                       onClick={() => setMenuOpen(false)}
-                      className="w-full flex items-center gap-2 px-4 py-2 text-sm text-zinc-400 hover:text-white hover:bg-white/5 transition-colors"
+                      className="w-full flex items-center gap-2 px-4 py-2 text-sm text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
                     >
                       <Users className="w-4 h-4" />
                       Friends
@@ -139,14 +139,14 @@ export default function Nav({ backHref }: { backHref?: string }) {
                     <Link
                       href="/settings"
                       onClick={() => setMenuOpen(false)}
-                      className="w-full flex items-center gap-2 px-4 py-2 text-sm text-zinc-400 hover:text-white hover:bg-white/5 transition-colors"
+                      className="w-full flex items-center gap-2 px-4 py-2 text-sm text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
                     >
                       <Settings className="w-4 h-4" />
                       Settings
                     </Link>
                     <button
                       onClick={() => { signOut(); setMenuOpen(false); }}
-                      className="w-full flex items-center gap-2 px-4 py-2 text-sm text-zinc-400 hover:text-white hover:bg-white/5 transition-colors"
+                      className="w-full flex items-center gap-2 px-4 py-2 text-sm text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
                     >
                       <LogOut className="w-4 h-4" />
                       Sign out

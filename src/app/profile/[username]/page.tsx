@@ -24,9 +24,9 @@ const SCORE_LABELS: Record<string, string> = {
 };
 
 function pctColor(pct: number) {
-  if (pct >= 80) return 'text-green-400';
-  if (pct >= 50) return 'text-amber-400';
-  return 'text-red-400';
+  if (pct >= 80) return 'text-green-700 dark:text-green-400';
+  if (pct >= 50) return 'text-amber-700 dark:text-amber-400';
+  return 'text-red-600 dark:text-red-400';
 }
 
 export default function PublicProfilePage() {
@@ -95,7 +95,7 @@ export default function PublicProfilePage() {
 
   const friendStyle = (() => {
     if (friendship === 'outgoing')
-      return 'border border-white/20 text-zinc-400 hover:border-red-500/40 hover:text-red-400';
+      return 'border border-black/20 dark:border-white/20 text-zinc-600 dark:text-zinc-400 hover:border-red-500/40 hover:text-red-600 dark:hover:text-red-400';
     return 'bg-indigo-600 text-white hover:bg-indigo-500';
   })();
 
@@ -103,10 +103,10 @@ export default function PublicProfilePage() {
     <div className="min-h-screen">
       <Nav backHref="/" />
       <main className="max-w-xl mx-auto px-6 py-12 flex flex-col gap-6">
-        <div className="w-20 h-20 rounded-full bg-white/5 animate-pulse mx-auto" />
-        <div className="h-6 w-32 rounded bg-white/5 animate-pulse mx-auto" />
+        <div className="w-20 h-20 rounded-full bg-black/5 dark:bg-white/5 animate-pulse mx-auto" />
+        <div className="h-6 w-32 rounded bg-black/5 dark:bg-white/5 animate-pulse mx-auto" />
         <div className="grid grid-cols-3 gap-3">
-          {[...Array(3)].map((_, i) => <div key={i} className="h-20 rounded-xl bg-white/5 animate-pulse" />)}
+          {[...Array(3)].map((_, i) => <div key={i} className="h-20 rounded-xl bg-black/5 dark:bg-white/5 animate-pulse" />)}
         </div>
       </main>
     </div>
@@ -116,7 +116,7 @@ export default function PublicProfilePage() {
     <div className="min-h-screen">
       <Nav backHref="/" />
       <main className="max-w-xl mx-auto px-6 py-24 text-center">
-        <p className="text-zinc-400 font-medium">User not found</p>
+        <p className="text-zinc-600 dark:text-zinc-400 font-medium">User not found</p>
         <p className="text-sm text-zinc-600 mt-1">@{username} doesn&apos;t exist.</p>
       </main>
     </div>
@@ -127,7 +127,7 @@ export default function PublicProfilePage() {
       <Nav backHref="/" />
       <main className="max-w-xl mx-auto px-6 py-24 text-center flex flex-col gap-2">
         <p className="text-2xl">🔒</p>
-        <p className="text-zinc-300 font-medium">
+        <p className="text-zinc-700 dark:text-zinc-300 font-medium">
           {blocked === 'private' ? 'This profile is private' : 'This profile is friends only'}
         </p>
         <p className="text-sm text-zinc-500">
@@ -158,7 +158,7 @@ export default function PublicProfilePage() {
           {user && friendship !== 'self' && (
             <div className="flex flex-col items-center gap-2">
               {friendship === 'friends' ? (
-                <span className="px-5 py-2 rounded-full text-sm font-medium border border-green-500/30 text-green-400">
+                <span className="px-5 py-2 rounded-full text-sm font-medium border border-green-500/30 text-green-700 dark:text-green-400">
                   Friends ✓
                 </span>
               ) : (
@@ -176,15 +176,15 @@ export default function PublicProfilePage() {
 
         {/* Stats */}
         <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-xl border border-white/10 px-4 py-5 text-center">
-            <p className="text-2xl font-bold text-amber-400 tabular-nums">{profile!.currentStreak}</p>
+          <div className="rounded-xl border border-black/10 dark:border-white/10 px-4 py-5 text-center">
+            <p className="text-2xl font-bold text-amber-700 dark:text-amber-400 tabular-nums">{profile!.currentStreak}</p>
             <p className="text-xs text-zinc-500 mt-1">🔥 Streak</p>
           </div>
-          <div className="rounded-xl border border-white/10 px-4 py-5 text-center">
+          <div className="rounded-xl border border-black/10 dark:border-white/10 px-4 py-5 text-center">
             <p className="text-2xl font-bold tabular-nums">{profile!.longestStreak}</p>
             <p className="text-xs text-zinc-500 mt-1">Best streak</p>
           </div>
-          <div className="rounded-xl border border-white/10 px-4 py-5 text-center">
+          <div className="rounded-xl border border-black/10 dark:border-white/10 px-4 py-5 text-center">
             <p className="text-2xl font-bold tabular-nums">{profile!.totalCorrect}</p>
             <p className="text-xs text-zinc-500 mt-1">Total correct</p>
           </div>
@@ -194,13 +194,13 @@ export default function PublicProfilePage() {
         <section className="flex flex-col gap-4">
           <h2 className="text-xs font-semibold text-zinc-500 uppercase tracking-widest">Best Scores</h2>
           {bestEntries.length === 0 ? (
-            <div className="rounded-xl border border-white/10 px-5 py-8 text-center">
+            <div className="rounded-xl border border-black/10 dark:border-white/10 px-5 py-8 text-center">
               <p className="text-sm text-zinc-500">No quiz scores yet.</p>
             </div>
           ) : (
             <div className="flex flex-col gap-2">
               {bestEntries.map(([key, pct]) => (
-                <div key={key} className="flex items-center justify-between rounded-xl border border-white/10 px-5 py-3.5">
+                <div key={key} className="flex items-center justify-between rounded-xl border border-black/10 dark:border-white/10 px-5 py-3.5">
                   <span className="text-sm font-medium">{SCORE_LABELS[key]}</span>
                   <span className={`text-xl font-bold tabular-nums ${pctColor(pct)}`}>{pct}%</span>
                 </div>

@@ -37,10 +37,10 @@ export default function UsernameModal() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
-      <div className="w-full max-w-sm bg-zinc-900 border border-white/10 rounded-2xl p-8 flex flex-col gap-6 shadow-2xl">
+      <div className="w-full max-w-sm bg-white dark:bg-zinc-900 border border-black/10 dark:border-white/10 rounded-2xl p-8 flex flex-col gap-6 shadow-2xl">
         <div>
           <h2 className="text-xl font-bold tracking-tight">Choose a username</h2>
-          <p className="text-sm text-zinc-400 mt-1">
+          <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1">
             This is how you&apos;ll appear on leaderboards — not your real name.
           </p>
         </div>
@@ -56,13 +56,13 @@ export default function UsernameModal() {
               autoFocus
               autoComplete="off"
               spellCheck={false}
-              className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-indigo-500/60 transition-colors placeholder:text-zinc-600"
+              className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-xl px-4 py-3 outline-none focus:border-indigo-500/60 transition-colors placeholder:text-zinc-600"
             />
             <div className="flex justify-between text-xs text-zinc-600">
               <span>Letters, numbers, underscores · 3–20 chars</span>
               <span>{value.length}/20</span>
             </div>
-            {error && <p className="text-sm text-red-400">{error}</p>}
+            {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
           </div>
 
           <button

@@ -2,7 +2,7 @@
 
 Trivia and geography quiz app with daily challenges, streaks, and leaderboards.
 
-**Live:** [quizio.vercel.app](https://quizio.vercel.app)
+**Live:** [quizio-lilac.vercel.app](https://quizio-lilac.vercel.app)
 
 ## Features
 

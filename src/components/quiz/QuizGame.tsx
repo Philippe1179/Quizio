@@ -158,17 +158,17 @@ export default function QuizGame({
         <div className="flex flex-col items-center text-center gap-3 py-6">
           <div className="text-7xl font-bold tracking-tight">{pct}%</div>
           <p className="text-xl font-semibold">{score} / {round.length} correct</p>
-          <p className="text-zinc-400">{message}</p>
+          <p className="text-zinc-600 dark:text-zinc-400">{message}</p>
           <div className="flex gap-3 mt-4">
             <button
               onClick={restart}
-              className="px-5 py-2.5 rounded-lg border border-white/20 font-medium hover:border-white/40 transition-colors"
+              className="px-5 py-2.5 rounded-lg border border-black/20 dark:border-white/20 font-medium hover:border-black/40 dark:hover:border-white/40 transition-colors"
             >
               Play Again
             </button>
             <Link
               href={`/categories/${category}`}
-              className="px-5 py-2.5 rounded-lg bg-white/10 font-medium hover:bg-white/15 transition-colors"
+              className="px-5 py-2.5 rounded-lg bg-black/10 dark:bg-white/10 font-medium hover:bg-black/15 dark:hover:bg-white/15 transition-colors"
             >
               Choose Mode
             </Link>
@@ -182,20 +182,20 @@ export default function QuizGame({
             </h2>
             <div className="flex flex-col gap-3">
               {wrongAnswers.map(({ q, selected: wrong }, i) => (
-                <div key={i} className="rounded-xl border border-white/10 bg-white/5 px-4 py-4 flex flex-col gap-2.5">
+                <div key={i} className="rounded-xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 px-4 py-4 flex flex-col gap-2.5">
                   <p className="text-sm font-medium leading-snug">{q.question}</p>
                   <div className="flex flex-col gap-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-red-400 font-medium">✗</span>
-                      <span className="text-sm text-red-400 line-through">{wrong}</span>
+                      <span className="text-xs text-red-600 dark:text-red-400 font-medium">✗</span>
+                      <span className="text-sm text-red-600 dark:text-red-400 line-through">{wrong}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-green-400 font-medium">✓</span>
-                      <span className="text-sm text-green-400 font-medium">{q.answer}</span>
+                      <span className="text-xs text-green-700 dark:text-green-400 font-medium">✓</span>
+                      <span className="text-sm text-green-700 dark:text-green-400 font-medium">{q.answer}</span>
                     </div>
                   </div>
                   {q.explanation && (
-                    <p className="text-xs text-zinc-400 leading-relaxed border-t border-white/5 pt-2.5">
+                    <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed border-t border-black/5 dark:border-white/5 pt-2.5">
                       {q.explanation}
                     </p>
                   )}
@@ -211,11 +211,11 @@ export default function QuizGame({
   return (
     <>
       <div className={`flex flex-col gap-6 ${selected !== null ? 'pb-28' : 'pb-4'}`}>
-        <div className="flex items-center justify-between text-sm text-zinc-400">
+        <div className="flex items-center justify-between text-sm text-zinc-600 dark:text-zinc-400">
           <div className="flex items-center gap-2">
             <span>Question {index + 1} of {round.length}</span>
             {resumed && (
-              <span className="text-xs text-indigo-400 border border-indigo-500/30 rounded px-1.5 py-0.5">
+              <span className="text-xs text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 rounded px-1.5 py-0.5">
                 resumed
               </span>
             )}
@@ -223,7 +223,7 @@ export default function QuizGame({
           <div className="relative">
             <span>{score} correct</span>
             {showPlus && (
-              <span className="absolute inset-x-0 -top-5 text-center text-green-400 font-bold pointer-events-none animate-float-up">
+              <span className="absolute inset-x-0 -top-5 text-center text-green-700 dark:text-green-400 font-bold pointer-events-none animate-float-up">
                 +1
               </span>
             )}
@@ -241,10 +241,10 @@ export default function QuizGame({
                       ? 'w-2.5 h-2.5 bg-green-500'
                       : result === false
                       ? 'w-2.5 h-2.5 bg-red-500'
-                      : 'w-2.5 h-2.5 bg-white/20'
+                      : 'w-2.5 h-2.5 bg-black/20 dark:bg-white/20'
                     : i === index
-                    ? 'w-3 h-3 bg-white/50'
-                    : 'w-2 h-2 bg-white/10'
+                    ? 'w-3 h-3 bg-black/50 dark:bg-white/50'
+                    : 'w-2 h-2 bg-black/10 dark:bg-white/10'
                 }`}
               />
             );
@@ -256,14 +256,14 @@ export default function QuizGame({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {current.shuffledOptions.map((option) => {
-              let style = 'border border-white/10 hover:border-white/30 cursor-pointer';
+              let style = 'border border-black/10 dark:border-white/10 hover:border-black/30 dark:hover:border-white/30 cursor-pointer';
               if (selected !== null) {
                 if (option === current.answer) {
-                  style = 'border-2 border-green-500 bg-green-950/40 text-green-400';
+                  style = 'border-2 border-green-500 bg-green-500/10 dark:bg-green-950/40 text-green-700 dark:text-green-400';
                 } else if (option === selected) {
-                  style = 'border-2 border-red-500 bg-red-950/40 text-red-400';
+                  style = 'border-2 border-red-500 bg-red-500/10 dark:bg-red-950/40 text-red-600 dark:text-red-400';
                 } else {
-                  style = 'border border-white/5 opacity-40';
+                  style = 'border border-black/5 dark:border-white/5 opacity-40';
                 }
               }
               return (
@@ -282,7 +282,7 @@ export default function QuizGame({
           {selected !== null && (
             <div ref={feedbackRef} className="flex flex-col gap-3">
               {current.explanation && (
-                <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-zinc-300 leading-relaxed">
+                <div className="rounded-xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 px-4 py-3 text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
                   {current.explanation}
                 </div>
               )}
@@ -296,17 +296,17 @@ export default function QuizGame({
         <div
           className={`fixed bottom-0 left-0 right-0 z-50 border-t px-4 py-3 flex items-center justify-between gap-4 animate-fade-in ${
             selected === current.answer
-              ? 'border-green-500/30 bg-green-950/90'
-              : 'border-red-500/30 bg-red-950/90'
+              ? 'border-green-500/30 bg-green-100/95 dark:bg-green-950/90'
+              : 'border-red-500/30 bg-red-100/95 dark:bg-red-950/90'
           }`}
           style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
         >
-          <p className={`font-semibold text-sm ${selected === current.answer ? 'text-green-400' : 'text-red-400'}`}>
+          <p className={`font-semibold text-sm ${selected === current.answer ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
             {selected === current.answer ? 'Correct!' : `Answer: ${current.answer}`}
           </p>
           <button
             onClick={handleNext}
-            className="px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 font-medium transition-colors text-sm shrink-0"
+            className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-500 active:bg-indigo-700 font-medium transition-colors text-sm shrink-0"
           >
             {index + 1 >= round.length ? 'See Results' : 'Next Question'}
           </button>
