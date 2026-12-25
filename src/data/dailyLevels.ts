@@ -1,7 +1,7 @@
 // Which daily question fills each spot, from easiest to hardest. Numbers are the
 // ends of the ids in dailyQuestions.ts. Day N uses entry N of each list, looping.
 // Don't reorder these: past quizzes would change. Add new entries at the end, and
-// before the list first loops (the shortest runs to February 23, 2027). Questions
+// before the list first loops (the shortest runs to February 22, 2027). Questions
 // with a wrong or disputed answer are left out.
 export const DAILY_LEVELS: readonly (readonly string[])[] = [
   `
@@ -32,7 +32,7 @@ export const DAILY_LEVELS: readonly (readonly string[])[] = [
 ].map((level) => level.trim().split(/\s+/).map((n) => `daily-${n}`));
 
 // The finale for each day, by id from src/lib/finale.ts. The same rule applies.
-// This list first loops after March 2, 2027.
+// This list first loops after March 1, 2027.
 export const FINALE_ORDER: readonly string[] = `
   landlocked country-E capital-B state-M element-S nba
   country-S presidents-died element-B country-in-E country-L capital-in-S

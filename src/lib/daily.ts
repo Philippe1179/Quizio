@@ -7,7 +7,7 @@ const DAY_MS = 86400000;
 const QUESTIONS_PER_DAY = 10;
 
 // From this date on, a quiz is four questions, easy to hard, and a finale.
-const FINALE_START = '2026-12-26';
+const FINALE_START = '2026-12-25';
 const FINALE_WORTH = [5, 10, 15, 20];
 
 export type DailyQuiz = {
