@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import Nav from '@/components/ui/Nav';
+import SignInButton from '@/components/ui/SignInButton';
 import { useAuth } from '@/context/AuthContext';
-import { getUserScores, getStreak, hasPercentScore, type ScoreRecord, type StreakInfo } from '@/lib/db';
+import { bestsFromScores, getUserScores, getStreak, hasPercentScore, type ScoreRecord, type StreakInfo } from '@/lib/db';
+import { categories } from '@/lib/categories';
+import { addDays, dayColor, monthDay, useToday, weekOf } from '@/lib/days';
 
 function formatDate(date: Date): string {
   const now = new Date();
@@ -21,19 +22,18 @@ function formatDate(date: Date): string {
   return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
-function pctColor(pct: number): string {
-  if (pct >= 80) return 'text-green-700 dark:text-green-400';
-  if (pct >= 50) return 'text-amber-700 dark:text-amber-400';
-  return 'text-red-600 dark:text-red-400';
-}
-
-const RECENT_COUNT = 30;
+const RECENT_COUNT = 10;
 
 function scoreDetail(s: ScoreRecord): string {
   if (s.game === 'typing') return 'Typing speed';
   if (s.game === 'survival') return `${s.score} in a row`;
   if (s.game === 'flashcard') return `${s.score} / ${s.total} known`;
-  return `${s.score} / ${s.total} correct`;
+  return `${s.score} of ${s.total} right`;
+}
+
+function scoreTitle(s: ScoreRecord): string {
+  const date = quizDate(s);
+  return date ? `Daily quiz, ${monthDay(date)}` : s.label.replace(' — ', ', ');
 }
 
 function scoreValue(s: ScoreRecord): string {
@@ -42,130 +42,142 @@ function scoreValue(s: ScoreRecord): string {
   return `${s.pct}%`;
 }
 
+/** Saved daily labels end in the quiz date, as in 'Daily Challenge — 2026-12-24'. */
+function quizDate(s: ScoreRecord): string | undefined {
+  return s.game === 'daily' ? s.label.match(/\d{4}-\d{2}-\d{2}$/)?.[0] : undefined;
+}
+
+function dailyByDate(scores: ScoreRecord[]): Record<string, number> {
+  const result: Record<string, number> = {};
+  for (const s of scores) {
+    const date = quizDate(s);
+    if (date) result[date] = s.pct;
+  }
+  return result;
+}
+
 export default function ProfilePage() {
   const { user, loading, username } = useAuth();
-  const router = useRouter();
+  const today = useToday();
   const [scores, setScores] = useState<ScoreRecord[]>([]);
   const [fetching, setFetching] = useState(true);
   const [streak, setStreak] = useState<StreakInfo | null>(null);
 
   useEffect(() => {
     if (loading) return;
-    if (!user) { router.replace('/'); return; }
+    if (!user) return;
     getUserScores(user.uid)
       .then(setScores)
       .finally(() => setFetching(false));
     getStreak(user.uid).then(setStreak).catch(() => {});
-  }, [user, loading, router]);
+  }, [user, loading]);
 
-  const initials = (username ?? user?.displayName)?.[0]?.toUpperCase()
-    ?? user?.email?.[0]?.toUpperCase()
-    ?? '?';
+  if (!loading && !user) {
+    return (
+      <div className="min-h-screen pb-24 sm:pb-0">
+        <Nav />
+        <main className="mx-auto flex max-w-2xl flex-col items-start gap-4 px-5 py-6 sm:py-10">
+          <h1 className="text-4xl font-black leading-none tracking-tight sm:text-5xl">Keep your streak</h1>
+          <p className="text-lg text-muted">Sign in to save your scores, count your days in a row and play with friends.</p>
+          <SignInButton />
+          <Link href="/settings" className="font-bold underline underline-offset-4">Settings</Link>
+        </main>
+      </div>
+    );
+  }
 
-  const quizScores = scores.filter((s) => hasPercentScore(s.game));
-  const avgPct = quizScores.length
-    ? Math.round(quizScores.reduce((sum, s) => sum + s.pct, 0) / quizScores.length)
-    : null;
-  const bestPct = quizScores.length ? Math.max(...quizScores.map((s) => s.pct)) : null;
+  const days = dailyByDate(scores);
+  const played = Object.values(days);
+  const average = played.length ? Math.round(played.reduce((sum, pct) => sum + pct, 0) / played.length) : null;
+  const bests = bestsFromScores(scores);
+  const topicBests = categories.filter(({ id }) => bests[id] !== undefined);
+  const monday = today ? weekOf(today)[0] : null;
+  const calendar = monday ? Array.from({ length: 28 }, (_, i) => addDays(monday, i - 21)) : [];
+  const current = streak?.currentStreak ?? 0;
 
   return (
-    <div className="min-h-screen">
-      <Nav backHref="/" />
-      <main className="max-w-4xl mx-auto px-6 py-12 flex flex-col gap-10">
-
-        {/* User header */}
-        <section className="flex items-center gap-5">
-          {user?.photoURL ? (
-            <Image
-              src={user.photoURL}
-              alt="avatar"
-              width={64}
-              height={64}
-              className="rounded-full flex-shrink-0"
-            />
-          ) : (
-            <span className="w-16 h-16 rounded-full bg-indigo-600 flex items-center justify-center text-2xl font-bold text-white flex-shrink-0">
-              {initials}
-            </span>
-          )}
-          <div>
-            {(username ?? user?.displayName) && (
-              <h1 className="text-2xl font-bold tracking-tight">{username ?? user?.displayName}</h1>
-            )}
-            <p className="text-zinc-500 text-sm">{user?.email}</p>
+    <div className="min-h-screen pb-24 sm:pb-0">
+      <Nav onDay />
+      <main>
+        <div className="rounded-b-[36px] bg-day text-on-day">
+          <div className="mx-auto max-w-2xl px-5 pb-8 pt-1">
+            <div className="flex items-center justify-between gap-3">
+              <h1 className="min-w-0 truncate text-3xl font-black tracking-tight">{username ?? 'You'}</h1>
+              <Link href="/settings" className="flex min-h-11 items-center rounded-full border-[2.5px] border-on-day px-4 font-bold">
+                Settings
+              </Link>
+            </div>
+            <div className="mt-4 flex items-end gap-3">
+              <span className="text-[8rem] font-black leading-[0.78] tracking-tighter tabular-nums">{streak ? current : '–'}</span>
+              <p className="text-xl font-bold leading-tight">
+                {current === 1 ? 'day' : 'days'} in a row.
+                {!!streak?.longestStreak && <><br />Your best is {streak.longestStreak}.</>}
+              </p>
+            </div>
           </div>
-        </section>
+        </div>
 
-        {/* Streak */}
-        {streak && (streak.currentStreak > 0 || streak.longestStreak > 0) && (
-          <section className="flex gap-4">
-            <div className="flex-1 rounded-xl border border-amber-500/20 bg-amber-500/5 px-5 py-4">
-              <p className="text-xs text-zinc-500 uppercase tracking-widest mb-1">Daily streak</p>
-              <p className="text-3xl font-bold text-amber-700 dark:text-amber-400">{streak.currentStreak} <span className="text-lg font-medium">days</span></p>
-              <p className="text-xs text-zinc-500 mt-1">Longest: {streak.longestStreak} days</p>
+        <div className="mx-auto flex max-w-2xl flex-col gap-10 px-5 py-8">
+          <section>
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="text-2xl font-extrabold">Last four weeks</h2>
+              {average !== null && <p className="text-muted">Average {average}</p>}
             </div>
-            <Link
-              href="/daily"
-              className="flex-1 rounded-xl border border-black/10 dark:border-white/10 px-5 py-4 hover:border-black/30 dark:hover:border-white/30 transition-colors flex flex-col justify-center"
-            >
-              <p className="font-semibold text-sm">Today&apos;s Challenge</p>
-              <p className="text-xs text-zinc-500 mt-1">Play to keep your streak →</p>
-            </Link>
-          </section>
-        )}
-
-        {/* Stats */}
-        {scores.length > 0 && (
-          <section className="grid grid-cols-3 gap-4">
-            {[
-              { label: 'Games played', value: scores.length },
-              { label: 'Average score', value: avgPct === null ? '—' : `${avgPct}%` },
-              { label: 'Best score', value: bestPct === null ? '—' : `${bestPct}%` },
-            ].map(({ label, value }) => (
-              <div key={label} className="rounded-xl border border-black/10 dark:border-white/10 p-4">
-                <p className="text-2xl font-bold tracking-tight">{value}</p>
-                <p className="text-xs text-zinc-500 mt-1">{label}</p>
-              </div>
-            ))}
-          </section>
-        )}
-
-        {/* Scores list */}
-        <section>
-          <h2 className="text-lg font-semibold tracking-tight mb-4">Recent games</h2>
-
-          {fetching ? (
-            <div className="flex flex-col gap-3">
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="h-16 rounded-xl border border-black/10 dark:border-white/10 animate-pulse bg-black/5 dark:bg-white/5" />
-              ))}
-            </div>
-          ) : scores.length === 0 ? (
-            <div className="rounded-xl border border-black/10 dark:border-white/10 p-8 text-center">
-              <p className="text-zinc-500">No games played yet — finish a game to see your scores here.</p>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {scores.slice(0, RECENT_COUNT).map((s) => (
-                <div
-                  key={s.id}
-                  className="flex items-center justify-between rounded-xl border border-black/10 dark:border-white/10 px-5 py-4"
-                >
-                  <div className="min-w-0">
-                    <p className="font-medium text-sm truncate">{s.label}</p>
-                    <p className="text-xs text-zinc-500 mt-0.5">
-                      {scoreDetail(s)} · {formatDate(s.createdAt)}
-                    </p>
-                  </div>
-                  <span className={`text-2xl font-bold tabular-nums ml-4 flex-shrink-0 ${hasPercentScore(s.game) ? pctColor(s.pct) : ''}`}>
-                    {scoreValue(s)}
+            <div className="mt-3 grid grid-cols-7 gap-1.5">
+              {calendar.map((date) => {
+                const pct = days[date];
+                return (
+                  <span
+                    key={date}
+                    title={date}
+                    className={`flex h-11 items-center justify-center rounded-[11px] font-bold tabular-nums ${
+                      pct === undefined ? 'bg-soft text-muted' : 'text-on-day'
+                    }`}
+                    style={pct === undefined ? undefined : { background: dayColor(date) }}
+                  >
+                    {pct ?? ''}
                   </span>
+                );
+              })}
+            </div>
+          </section>
+
+          {topicBests.length > 0 && (
+            <section>
+              <h2 className="mb-2 text-2xl font-extrabold">Best practice scores</h2>
+              {topicBests.map(({ id, label }) => (
+                <div key={id} className="grid min-h-11 grid-cols-[7rem_minmax(0,1fr)_3.5rem] items-center gap-3">
+                  <span className="font-semibold">{label}</span>
+                  <span className="h-4 rounded-full bg-soft">
+                    <span className="block h-4 rounded-full bg-ink" style={{ width: `${bests[id]}%` }} />
+                  </span>
+                  <span className="text-right text-lg font-extrabold tabular-nums">{bests[id]}%</span>
                 </div>
               ))}
-            </div>
+            </section>
           )}
-        </section>
 
+          <section>
+            <h2 className="text-2xl font-extrabold">Recent games</h2>
+            {loading || fetching ? (
+              <div className="mt-3 h-40 animate-pulse rounded-2xl bg-soft" />
+            ) : scores.length === 0 ? (
+              <p className="mt-1 text-muted">Finish a game and it shows up here.</p>
+            ) : (
+              <ul>
+                {scores.slice(0, RECENT_COUNT).map((s) => (
+                  <li key={s.id} className="flex min-h-16 items-center justify-between gap-4 border-b-[1.5px] border-line">
+                    <div className="min-w-0">
+                      <p className="truncate text-lg font-bold leading-tight">{scoreTitle(s)}</p>
+                      <p className="text-muted">{scoreDetail(s)}, {formatDate(s.createdAt)}</p>
+                    </div>
+                    <span className="shrink-0 text-2xl font-black tabular-nums">{scoreValue(s)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
       </main>
     </div>
   );

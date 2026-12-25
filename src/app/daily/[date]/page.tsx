@@ -15,28 +15,29 @@ export default async function ArchivePage({
   if (!isValidPastDate(date)) notFound();
 
   const questions = getDailyQuestions(date);
+  const format = (options: Intl.DateTimeFormatOptions) =>
+    new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { ...options, timeZone: 'UTC' });
+  const weekdayName = format({ weekday: 'long' });
+  const monthDay = format({ month: 'long', day: 'numeric' });
 
   return (
-    <div className="min-h-screen">
-      <Nav backHref="/daily" />
-      <main className="max-w-2xl mx-auto px-6 py-10">
-        <div className="mb-8">
-          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-zinc-500/15 text-zinc-600 dark:text-zinc-400 border border-zinc-500/30">
-            Archive
-          </span>
-          <h2 className="text-2xl font-bold tracking-tight mt-3">Daily Challenge</h2>
-          <p className="text-sm text-zinc-500 mt-1">{date}</p>
-        </div>
+    // A past quiz wears its own day's color.
+    <div className="min-h-screen" data-day={new Date(`${date}T12:00:00Z`).getUTCDay()}>
+      <Nav backHref="/daily" onDay />
+      <main>
+        <p className="bg-day px-5 text-center text-lg font-bold text-on-day">
+          {weekdayName}’s quiz, {monthDay}
+        </p>
         {matchesTodaysQuiz(date) ? (
-          <div className="rounded-xl border border-black/10 dark:border-white/10 p-8 text-center flex flex-col items-center gap-4">
-            <p className="text-zinc-500">
-              This quiz has the same questions as today&apos;s challenge, so it&apos;s locked until tomorrow.
+          <div className="flex flex-col items-center gap-5 rounded-b-[36px] bg-day px-5 pb-9 pt-6 text-center text-on-day">
+            <p className="max-w-md text-xl font-bold">
+              This quiz has the same questions as today’s, so it’s locked until tomorrow.
             </p>
             <Link
               href="/daily"
-              className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-500 transition-colors text-sm"
+              className="flex min-h-14 items-center rounded-[18px] bg-on-day px-7 text-lg font-extrabold text-white"
             >
-              Play today&apos;s challenge
+              Play today’s quiz
             </Link>
           </div>
         ) : (

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useParams, notFound } from 'next/navigation';
+import ClientOnly from '@/components/ui/ClientOnly';
 import Nav from '@/components/ui/Nav';
 import SurvivalGame from '@/components/survival/SurvivalGame';
 import { getQuestions } from '@/lib/questions';
@@ -28,21 +29,23 @@ export default function SurvivalCategoryPage() {
 
   return (
     <div className="min-h-screen">
-      <Nav backHref="/survival" />
+      <Nav backHref={`/practice?topic=${category}`} />
       <main className="max-w-xl mx-auto px-6 py-12">
         <div className="mb-8">
-          <p className="text-xs font-semibold text-zinc-500 uppercase tracking-widest mb-1">
+          <p className="text-lg font-extrabold mb-1">
             Survival — {categoryLabel}
           </p>
-          <h1 className="text-2xl font-bold tracking-tight">One life. No mistakes.</h1>
+          <h1 className="text-2xl font-black tracking-tight">One life. No mistakes.</h1>
         </div>
-        <SurvivalGame
-          key={resetKey}
-          questions={questions}
-          category={category}
-          categoryLabel={categoryLabel}
-          onReset={() => setResetKey((k) => k + 1)}
-        />
+        <ClientOnly>
+          <SurvivalGame
+            key={resetKey}
+            questions={questions}
+            category={category}
+            categoryLabel={categoryLabel}
+            onReset={() => setResetKey((k) => k + 1)}
+          />
+        </ClientOnly>
       </main>
     </div>
   );

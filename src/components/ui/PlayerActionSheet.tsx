@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { Check, Ellipsis, User, UserPlus, Users } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { sendFriendRequest } from '@/lib/db';
@@ -97,48 +98,48 @@ export default function PlayerActionSheet({
     <div
       ref={cardRef}
       style={{ position: 'fixed', top, left, width: CARD_W, zIndex: 50 }}
-      className="bg-white dark:bg-zinc-900 border border-black/15 dark:border-white/15 rounded-xl shadow-2xl overflow-hidden"
+      className="bg-paper border border-line-strong rounded-xl shadow-2xl overflow-hidden"
     >
-      <div className="flex items-center gap-2.5 px-3.5 py-3 border-b border-black/5 dark:border-white/5">
-        <div className="w-7 h-7 rounded-full bg-indigo-500/20 flex items-center justify-center text-xs font-bold text-indigo-600 dark:text-indigo-400 flex-shrink-0">
+      <div className="flex items-center gap-2.5 px-3.5 py-3 border-b border-line">
+        <div className="w-7 h-7 rounded-full bg-day/25 flex items-center justify-center text-xs font-bold text-ink flex-shrink-0">
           {player.username.charAt(0).toUpperCase()}
         </div>
         <p className="font-semibold text-sm truncate flex-1">{player.username}</p>
-        {isYou && <span className="text-xs text-zinc-500">you</span>}
+        {isYou && <span className="text-xs text-muted">you</span>}
       </div>
       <div className="flex flex-col p-1">
         <button
           onClick={handleViewProfile}
-          className="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-left w-full"
+          className="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-soft transition-colors text-left w-full"
         >
-          <span className="text-sm w-4 text-center">👤</span>
-          <span className="text-sm font-medium">View Profile</span>
+          <User className="h-4 w-4 shrink-0" aria-hidden />
+          <span className="text-sm font-medium">View profile</span>
         </button>
         {user && !isYou && (
           friendStatus === 'already_friends' ? (
-            <div className="flex items-center gap-2.5 px-3 py-2 text-zinc-500">
-              <span className="text-sm w-4 text-center">👥</span>
+            <div className="flex items-center gap-2.5 px-3 py-2 text-muted">
+              <Users className="h-4 w-4 shrink-0" aria-hidden />
               <span className="text-sm">Friends</span>
             </div>
           ) : friendStatus === 'request_sent' ? (
-            <div className="flex items-center gap-2.5 px-3 py-2 text-zinc-500">
-              <span className="text-sm w-4 text-center">✓</span>
+            <div className="flex items-center gap-2.5 px-3 py-2 text-muted">
+              <Check className="h-4 w-4 shrink-0" aria-hidden />
               <span className="text-sm">Request sent</span>
             </div>
           ) : friendStatus === 'loading' ? (
-            <div className="flex items-center gap-2.5 px-3 py-2 text-zinc-600">
-              <span className="text-sm w-4 text-center">…</span>
+            <div className="flex items-center gap-2.5 px-3 py-2 text-muted">
+              <Ellipsis className="h-4 w-4 shrink-0" aria-hidden />
               <span className="text-sm">Loading</span>
             </div>
           ) : (
             <button
               onClick={handleAddFriend}
               disabled={addStatus === 'sending'}
-              className="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-left w-full disabled:opacity-60"
+              className="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-soft transition-colors text-left w-full disabled:opacity-60"
             >
-              <span className="text-sm w-4 text-center">➕</span>
-              <span className={`text-sm font-medium ${addStatus === 'error' ? 'text-red-600 dark:text-red-400' : ''}`}>
-                {addStatus === 'sending' ? 'Sending…' : addStatus === 'error' ? 'Try again' : 'Add Friend'}
+              <UserPlus className="h-4 w-4 shrink-0" aria-hidden />
+              <span className={`text-sm font-medium ${addStatus === 'error' ? 'text-bad' : ''}`}>
+                {addStatus === 'sending' ? 'Sending…' : addStatus === 'error' ? 'Try again' : 'Add friend'}
               </span>
             </button>
           )

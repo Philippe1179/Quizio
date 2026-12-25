@@ -1,17 +1,15 @@
 # Quizio
 
-Trivia and geography quiz app with daily challenges, streaks, and leaderboards.
+A daily trivia quiz to play with friends, plus practice games.
 
 **Live:** [quizio-lilac.vercel.app](https://quizio-lilac.vercel.app)
 
 ## Features
 
-- **Daily Challenge** — 10 new questions every day, same for everyone. One attempt, global leaderboard, streak tracking.
-- **Quiz Categories** — Multiple choice and type-the-answer across geography, history, science, sports, and pop culture.
-- **Interactive Games** — USA map, world map, flag quiz, periodic table, and US presidents.
-- **Leaderboard** — Daily rankings with completion time as tiebreaker. Hall of fame for longest streaks.
-- **Streaks** — Track your daily challenge streak. At-risk warning if you haven't played yet.
-- **Profiles** — Personal score history and stats.
+- **Today**: 10 questions a day, the same for everyone. One try, a streak, and a result you can share.
+- **Friends**: Compare daily scores across the week. Invite people with a link.
+- **Practice**: Countries, history, science, sports and pop culture, as multiple choice, typed answers, blitz, flashcards or survival. Also US states, world map, flags, periodic table and US presidents.
+- **You**: Streak, the last four weeks, best practice scores and recent games.
 
 ## Tech Stack
 

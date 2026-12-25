@@ -1,3 +1,4 @@
+import ClientOnly from '@/components/ui/ClientOnly';
 import Nav from '@/components/ui/Nav';
 import { getCategoryById } from '@/lib/categories';
 import { getQuestions, isTypeable } from '@/lib/questions';
@@ -18,13 +19,15 @@ export default async function TypeAnswerPage({
 
   return (
     <div className="min-h-screen">
-      <Nav backHref={`/categories/${category}`} />
+      <Nav backHref={`/practice?topic=${category}`} />
       <main className="max-w-2xl mx-auto px-6 py-10">
         <div className="mb-8">
-          <span className="text-sm text-zinc-500 font-medium">{cat.label}</span>
-          <h2 className="text-2xl font-bold tracking-tight mt-1">Type the Answer</h2>
+          <span className="text-sm text-muted font-medium">{cat.label}</span>
+          <h2 className="text-2xl font-black tracking-tight mt-1">Type it</h2>
         </div>
-        <TypeGame questions={questions} category={category} />
+        <ClientOnly>
+          <TypeGame questions={questions} category={category} />
+        </ClientOnly>
       </main>
     </div>
   );

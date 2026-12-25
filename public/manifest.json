@@ -1,9 +1,9 @@
 {
   "name": "Quizio",
   "short_name": "Quizio",
-  "description": "A trivia and learning app with multiple game modes",
+  "description": "A daily trivia quiz to play with your friends",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f0f1a",
-  "theme_color": "#0f0f1a"
+  "background_color": "#ffffff",
+  "theme_color": "#ff7f5c"
 }

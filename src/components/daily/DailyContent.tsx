@@ -4,15 +4,8 @@ import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import DailyGame from './DailyGame';
 import { getDailyQuestions, getTodayUTC } from '@/lib/daily';
+import { addDays, dayColor, monthDay, weekdayName } from '@/lib/days';
 import type { Question } from '@/lib/questions';
-
-function getPastDays(todayStr: string, count: number): string[] {
-  return Array.from({ length: count }, (_, i) => {
-    const d = new Date(`${todayStr}T12:00:00Z`);
-    d.setUTCDate(d.getUTCDate() - (i + 1));
-    return d.toISOString().slice(0, 10);
-  });
-}
 
 export default function DailyContent() {
   const [dateStr, setDateStr] = useState<string>('');
@@ -27,34 +20,27 @@ export default function DailyContent() {
 
   const handleComplete = useCallback(() => setShowArchive(true), []);
 
-  if (!dateStr) return null;
+  if (!dateStr) return <div className="h-80 rounded-b-[36px] bg-day" />;
 
-  const pastDays = getPastDays(dateStr, 14);
+  const pastDays = Array.from({ length: 14 }, (_, i) => addDays(dateStr, -(i + 1)));
 
   return (
     <>
-      <div className="mb-8">
-        <div className="flex items-baseline gap-3">
-          <h2 className="text-2xl font-bold tracking-tight">Daily Challenge</h2>
-          <span className="text-sm text-zinc-500">{dateStr}</span>
-        </div>
-        <p className="text-sm text-zinc-500 mt-1">
-          10 questions from all categories · Same for everyone · Resets at midnight
-        </p>
-      </div>
       <DailyGame questions={questions} dateStr={dateStr} onComplete={handleComplete} />
       {showArchive && (
-        <section className="mt-12 flex flex-col gap-4 animate-fade-in">
-          <h2 className="text-xs font-semibold text-zinc-500 uppercase tracking-widest">Past Challenges</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <section className="mx-auto max-w-2xl px-5 pb-12">
+          <h2 className="text-2xl font-extrabold">Quizzes you can still play</h2>
+          <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-7">
             {pastDays.map((date) => (
               <Link
                 key={date}
                 href={`/daily/${date}`}
-                className="rounded-xl border border-black/10 dark:border-white/10 px-4 py-3 text-center hover:border-black/30 dark:hover:border-white/30 transition-colors"
+                aria-label={`${weekdayName(date)}, ${monthDay(date)}`}
+                className="flex min-h-16 flex-col items-center justify-center rounded-2xl font-bold text-on-day"
+                style={{ background: dayColor(date) }}
               >
-                <p className="text-sm font-medium">{date.slice(5)}</p>
-                <p className="text-xs text-zinc-500 mt-0.5">Play →</p>
+                <span>{weekdayName(date).slice(0, 3)}</span>
+                <span className="text-xl font-black leading-none">{Number(date.slice(8))}</span>
               </Link>
             ))}
           </div>
