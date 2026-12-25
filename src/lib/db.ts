@@ -105,6 +105,8 @@ export interface DailyLeaderboardEntry {
   total: number;
   pct: number;
   timeTaken: number | null;
+  /** What the player said in the finale. Undefined on days without one. */
+  finale?: string | null;
   completedAt: Date;
 }
 
@@ -129,6 +131,7 @@ export async function getDailyScore(
     total: d.total as number,
     pct: d.pct as number,
     timeTaken: (d.timeTaken as number | undefined) ?? null,
+    finale: d.finale as string | null | undefined,
     completedAt: d.completedAt?.toDate() ?? new Date(),
   };
 }
@@ -169,7 +172,7 @@ export async function getUserDailyScoresWithRank(
 export async function saveDailyResult(
   uid: string,
   dateStr: string,
-  payload: { score: number; total: number; pct: number; timeTaken: number },
+  payload: { score: number; total: number; pct: number; timeTaken: number; finale?: string | null },
   username: string | null,
 ): Promise<StreakInfo> {
   const userRef = doc(db, 'users', uid);
@@ -225,6 +228,7 @@ export async function getDailyLeaderboard(
       total: d.data().total as number,
       pct: d.data().pct as number,
       timeTaken: (d.data().timeTaken as number | undefined) ?? null,
+      finale: d.data().finale as string | null | undefined,
       completedAt: d.data().completedAt?.toDate() ?? new Date(),
     }))
     .sort((a, b) => b.pct - a.pct || (a.timeTaken ?? Infinity) - (b.timeTaken ?? Infinity));

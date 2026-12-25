@@ -67,7 +67,7 @@ function DailyEntryRow({
           {entry.score} / {entry.total} correct{formatTime(entry.timeTaken) ? ` · ${formatTime(entry.timeTaken)}` : ''}
         </p>
       </div>
-      <span className={`text-2xl font-bold tabular-nums flex-shrink-0 ${pctColor(entry.pct)}`}>{entry.pct}%</span>
+      <span className={`text-2xl font-bold tabular-nums flex-shrink-0 ${pctColor(entry.pct)}`}>{entry.pct}</span>
     </>
   );
 
@@ -291,7 +291,7 @@ function LeaderboardPageInner() {
                 </div>
                 <div className="text-right">
                   <p className="text-xs text-muted mb-1">Longest</p>
-                  <p className="text-2xl font-bold text-ink">{streak.longestStreak} days</p>
+                  <p className="text-2xl font-bold text-ink">{streak.longestStreak} {streak.longestStreak === 1 ? 'day' : 'days'}</p>
                 </div>
               </div>
             )}
@@ -358,7 +358,7 @@ function LeaderboardPageInner() {
                               {isYou && <span className="ml-2 text-xs text-ink">you</span>}
                             </p>
                             {entry.currentStreak > 0 && (
-                              <p className="text-xs text-warn mt-0.5">{entry.currentStreak} days and counting</p>
+                              <p className="text-xs text-warn mt-0.5">{entry.currentStreak} {entry.currentStreak === 1 ? 'day' : 'days'} and counting</p>
                             )}
                           </div>
                           <div className="text-right flex-shrink-0">
@@ -406,7 +406,7 @@ function LeaderboardPageInner() {
                         <span className="flex-1 font-bold">{monthDay(date)}</span>
                         {userScore !== undefined && (
                           <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full bg-soft border border-line ${pctColor(userScore.entry.pct)}`}>
-                            #{userScore.rank} · {userScore.entry.pct}%
+                            #{userScore.rank} · {userScore.entry.pct} points
                           </span>
                         )}
                         <ChevronDown className={`w-4 h-4 text-muted flex-shrink-0 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} />
@@ -438,7 +438,7 @@ function LeaderboardPageInner() {
                                       {entry.username ?? 'Anonymous'}
                                       {isYou && <span className="ml-2 text-xs">you</span>}
                                     </p>
-                                    <span className={`text-sm font-bold tabular-nums flex-shrink-0 ${pctColor(entry.pct)}`}>{entry.pct}%</span>
+                                    <span className={`text-sm font-bold tabular-nums flex-shrink-0 ${pctColor(entry.pct)}`}>{entry.pct}</span>
                                   </>
                                 );
                                 if (entry.username) {

@@ -3,30 +3,29 @@
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import DailyGame from './DailyGame';
-import { getDailyQuestions, getTodayUTC } from '@/lib/daily';
+import { getDailyQuiz, getTodayUTC, type DailyQuiz } from '@/lib/daily';
 import { addDays, dayColor, monthDay, weekdayName } from '@/lib/days';
-import type { Question } from '@/lib/questions';
 
 export default function DailyContent() {
   const [dateStr, setDateStr] = useState<string>('');
-  const [questions, setQuestions] = useState<Question[]>([]);
+  const [quiz, setQuiz] = useState<DailyQuiz | null>(null);
   const [showArchive, setShowArchive] = useState(false);
 
   useEffect(() => {
     const d = getTodayUTC();
     setDateStr(d);
-    setQuestions(getDailyQuestions(d));
+    setQuiz(getDailyQuiz(d));
   }, []);
 
   const handleComplete = useCallback(() => setShowArchive(true), []);
 
-  if (!dateStr) return <div className="h-80 rounded-b-[36px] bg-day" />;
+  if (!quiz) return <div className="h-80 rounded-b-[36px] bg-day" />;
 
   const pastDays = Array.from({ length: 14 }, (_, i) => addDays(dateStr, -(i + 1)));
 
   return (
     <>
-      <DailyGame questions={questions} dateStr={dateStr} onComplete={handleComplete} />
+      <DailyGame quiz={quiz} dateStr={dateStr} onComplete={handleComplete} />
       {showArchive && (
         <section className="mx-auto max-w-2xl px-5 pb-12">
           <h2 className="text-2xl font-extrabold">Quizzes you can still play</h2>

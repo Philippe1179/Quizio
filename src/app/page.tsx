@@ -4,27 +4,33 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Flame } from 'lucide-react';
 import Nav from '@/components/ui/Nav';
-import Ring, { marksToSlices } from '@/components/ui/Ring';
+import Ring from '@/components/ui/Ring';
 import FriendsToday from '@/components/daily/FriendsToday';
 import { useAuth } from '@/context/AuthContext';
 import { getDailyScore, getStreak, type DailyLeaderboardEntry } from '@/lib/db';
-import { getDailyQuestions } from '@/lib/daily';
+import { getDailyQuiz, getTodayUTC, quizPoints, quizSlices } from '@/lib/daily';
 import { peekDailyProgress } from '@/lib/dailyProgress';
 import { monthDay, nextQuizTime, useToday, weekdayName } from '@/lib/days';
+
+const NOT_STARTED = { marks: [], finale: null, finished: false };
 
 export default function TodayPage() {
   const { user, loading } = useAuth();
   const today = useToday();
   const [streak, setStreak] = useState(0);
   const [saved, setSaved] = useState<DailyLeaderboardEntry | null>(null);
-  const [marks, setMarks] = useState<boolean[]>([]);
+  const [local, setLocal] = useState<{ marks: boolean[]; finale: number | null; finished: boolean }>(NOT_STARTED);
 
   useEffect(() => {
     if (!today || loading) return;
     let cancelled = false;
-    const questions = getDailyQuestions(today);
+    const { questions } = getDailyQuiz(today);
     const progress = peekDailyProgress(today, user?.uid, questions);
-    setMarks(progress?.selections.map((s, i) => s === questions[i].answer) ?? []);
+    setLocal(progress ? {
+      marks: progress.selections.map((s, i) => s === questions[i].answer),
+      finale: progress.finishedAt ? progress.finale?.points ?? 0 : null,
+      finished: progress.finishedAt !== null,
+    } : NOT_STARTED);
     setSaved(null);
     setStreak(0);
     if (user) {
@@ -34,11 +40,17 @@ export default function TodayPage() {
     return () => { cancelled = true; };
   }, [today, user, loading]);
 
-  const count = today ? getDailyQuestions(today).length : 10;
-  const finishedHere = marks.length === count;
-  const pct = saved?.pct ?? (finishedHere ? Math.round((marks.filter(Boolean).length / count) * 100) : null);
+  const quiz = getDailyQuiz(today || getTodayUTC());
+  const { marks, finale, finished } = local;
+  const count = quiz.questions.length;
+  const points = Math.round(quizPoints(quiz, marks, finale));
+  const pct = saved?.pct ?? (finished ? points : null);
   const done = pct !== null;
-  const slices = done && !finishedHere ? [{ weight: 1, won: pct / 100 }] : marksToSlices(marks, count);
+  const slices = done && !finished ? [{ weight: 1, won: pct / 100 }] : quizSlices(quiz, marks, finale);
+  const [ringNumber, ringLabel] =
+    done ? [pct, 'out of 100']
+    : quiz.finale ? (marks.length ? [points, 'points so far'] : [100, 'points to win'])
+    : [count - marks.length, marks.length ? 'left to go' : 'questions'];
 
   return (
     <div className="min-h-screen pb-24 sm:pb-0">
@@ -51,7 +63,7 @@ export default function TodayPage() {
                 {today ? `${weekdayName(today)}’s quiz` : 'Today’s quiz'}
               </h1>
               <p className="mt-2 text-lg font-medium">
-                {today ? `${monthDay(today)}. ` : ''}{count} questions, one try.
+                {today ? `${monthDay(today)}. ` : ''}{quiz.finale ? 'Four questions and a finale.' : `${count} questions, one try.`}
               </p>
               {streak > 0 && (
                 <p className="mt-3 flex w-fit items-center gap-1.5 rounded-full bg-on-day px-3.5 py-1.5 font-bold text-white">
@@ -69,9 +81,9 @@ export default function TodayPage() {
               className="mx-auto my-4 w-64 sm:order-2 sm:w-80"
             >
               <span className="text-7xl font-black leading-none tracking-tighter sm:text-8xl">
-                {done ? pct : count - marks.length}
+                {ringNumber}
               </span>
-              <span className="font-semibold">{done ? 'out of 100' : marks.length ? 'left to go' : 'questions'}</span>
+              <span className="font-semibold">{ringLabel}</span>
             </Ring>
             <PlayLink className="flex sm:hidden" done={done} started={marks.length > 0} />
           </div>
@@ -81,7 +93,7 @@ export default function TodayPage() {
             <FriendsToday
               dateStr={today}
               title="Friends today"
-              mine={done ? { pct, timeTaken: saved?.timeTaken ?? null } : null}
+              mine={done ? { pct, timeTaken: saved?.timeTaken ?? null, finale: saved?.finale } : null}
             />
           )}
         </div>

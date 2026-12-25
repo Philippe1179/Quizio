@@ -15,6 +15,7 @@ const LEVELS = [
 ];
 
 const SETS = [
+  { href: '/finale', title: 'Rarest answer', description: 'Warm up for the daily finale', bestKey: 'finale' },
   { href: '/map/states', title: 'US states', description: 'All 50 on a blank map', bestKey: 'usa-map' },
   { href: '/map/world', title: 'World map', description: 'Countries, one region at a time', bestKey: 'world-map' },
   { href: '/flags', title: 'Flags', description: 'Name the country from its flag', bestKey: 'flags' },
@@ -97,7 +98,7 @@ export default function PracticeMenu({ initialTopic }: { initialTopic: string })
         </section>
 
         <section>
-          <h2 className="mb-1 text-xl font-extrabold">Name them all</h2>
+          <h2 className="mb-1 text-xl font-extrabold">More games</h2>
           <ul>
             {SETS.map(({ href: setHref, title, description, bestKey }) => (
               <li key={setHref} className="border-b-[1.5px] border-line">

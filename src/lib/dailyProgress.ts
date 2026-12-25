@@ -10,6 +10,8 @@ export interface DailyProgress {
   startedAt: number;
   finishedAt: number | null;
   selections: string[];
+  /** Set once the finale's clock starts. The answer stays null if time runs out. */
+  finale?: { startedAt: number; answer: string | null; points: number | null };
 }
 
 function storageKey(dateStr: string, uid: string | undefined): string {

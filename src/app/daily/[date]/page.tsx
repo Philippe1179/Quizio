@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Nav from '@/components/ui/Nav';
-import DailyGame from '@/components/daily/DailyGame';
+import PastGame from '@/components/daily/PastGame';
 import ArchiveLeaderboard from '@/components/daily/ArchiveLeaderboard';
-import { getDailyQuestions, isValidPastDate, matchesTodaysQuiz } from '@/lib/daily';
+import { isValidPastDate, matchesTodaysQuiz } from '@/lib/daily';
 
 export default async function ArchivePage({
   params,
@@ -14,7 +14,6 @@ export default async function ArchivePage({
 
   if (!isValidPastDate(date)) notFound();
 
-  const questions = getDailyQuestions(date);
   const format = (options: Intl.DateTimeFormatOptions) =>
     new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { ...options, timeZone: 'UTC' });
   const weekdayName = format({ weekday: 'long' });
@@ -41,7 +40,7 @@ export default async function ArchivePage({
             </Link>
           </div>
         ) : (
-          <DailyGame questions={questions} dateStr={date} isArchive />
+          <PastGame dateStr={date} />
         )}
         <ArchiveLeaderboard dateStr={date} />
       </main>

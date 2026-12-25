@@ -128,19 +128,28 @@ service cloud.firestore {
 
     // ── Leaderboards ─────────────────────────────────────────────────────────
 
+    // score is how many were right, pct is the points out of 100. A quiz is ten
+    // questions, or four (5, 10, 15 and 20 points) and a finale worth 10 to 50.
+    function validDailyScore(d) {
+      return d.score is int && d.score >= 0 && d.pct is int && d.pct >= 0 && d.pct <= 100
+        && ((d.total == 10 && d.score <= 10 && d.pct == d.score * 10 && !('finale' in d))
+          || (d.total == 5 && d.score <= 5 && validFinale(d)));
+    }
+    function validFinale(d) {
+      return d.finale == null
+        ? d.score <= 4 && d.pct <= 50 && d.pct % 5 == 0 && (d.score == 0) == (d.pct == 0)
+        : d.finale is string && d.finale.size() <= 60 && d.score >= 1 && d.pct >= 10;
+    }
+
     // One attempt per day: scores can be created but never changed.
     match /dailyScores/{date}/entries/{uid} {
       allow read: if true;
       allow create: if isMe(uid)
         && isOpenDay(date)
         && request.resource.data.keys().hasOnly(
-             ['userId', 'username', 'score', 'total', 'pct', 'timeTaken', 'completedAt'])
+             ['userId', 'username', 'score', 'total', 'pct', 'timeTaken', 'finale', 'completedAt'])
         && request.resource.data.userId == uid
-        && request.resource.data.score is int
-        && request.resource.data.score >= 0
-        && request.resource.data.score <= 10
-        && request.resource.data.total == 10
-        && request.resource.data.pct == request.resource.data.score * 10
+        && validDailyScore(request.resource.data)
         && request.resource.data.timeTaken is int
         && request.resource.data.timeTaken >= 5
         && request.resource.data.completedAt == request.time
