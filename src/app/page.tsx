@@ -37,12 +37,14 @@ const categoryColors: Record<string, { iconCls: string; cardCls: string }> = {
 
 const baseCardClass = 'group relative border border-black/10 dark:border-white/10 rounded-xl p-5 transition-all duration-200 hover:shadow-lg hover:scale-[1.02]';
 
-function BestBadge({ pct }: { pct: number | undefined }) {
-  if (pct === undefined) return null;
-  const color = pct >= 80 ? 'text-green-700 dark:text-green-400' : pct >= 50 ? 'text-amber-700 dark:text-amber-400' : 'text-red-600 dark:text-red-400';
+function BestBadge({ value, unit = '%' }: { value: number | undefined; unit?: '%' | ' WPM' }) {
+  if (value === undefined) return null;
+  const good = unit === '%' ? 80 : 60;
+  const okay = unit === '%' ? 50 : 40;
+  const color = value >= good ? 'text-green-700 dark:text-green-400' : value >= okay ? 'text-amber-700 dark:text-amber-400' : 'text-red-600 dark:text-red-400';
   return (
     <span className={`absolute top-4 right-4 text-xs font-semibold tabular-nums ${color}`}>
-      Best: {pct}%
+      Best: {value}{unit}
     </span>
   );
 }
@@ -195,7 +197,7 @@ export default function Home() {
               const { iconCls, cardCls } = categoryColors[id] ?? { iconCls: 'text-zinc-600 dark:text-zinc-400', cardCls: '' };
               return (
                 <Link key={id} href={`/categories/${id}`} className={`${baseCardClass} ${cardCls}`}>
-                  <BestBadge pct={bests[id]} />
+                  <BestBadge value={bests[id]} />
                   <Icon className={`w-8 h-8 mb-3 transition-colors ${iconCls}`} />
                   <h3 className="font-semibold mb-1">{label}</h3>
                   <p className="text-sm text-zinc-500 dark:text-zinc-400">{description}</p>
@@ -238,7 +240,7 @@ export default function Home() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {interactiveGames.map(({ href, icon: Icon, title, description, bestKey, iconCls, cardCls }) => (
               <Link key={href} href={href} className={`${baseCardClass} ${cardCls}`}>
-                <BestBadge pct={bests[bestKey]} />
+                <BestBadge value={bests[bestKey]} unit={bestKey === 'typing-wpm' ? ' WPM' : '%'} />
                 <Icon className={`w-8 h-8 mb-3 transition-colors ${iconCls}`} />
                 <h3 className="font-semibold mb-1">{title}</h3>
                 <p className="text-sm text-zinc-500 dark:text-zinc-400">{description}</p>

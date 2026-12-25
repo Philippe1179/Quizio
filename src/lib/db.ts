@@ -1,4 +1,5 @@
 import { db } from './firebase';
+import { getTodayUTC } from './daily';
 import {
   collection, doc, getDoc, setDoc, addDoc, getDocs, updateDoc, deleteField,
   query, orderBy, limit, serverTimestamp, runTransaction, writeBatch,
@@ -61,11 +62,10 @@ export interface ScoreRecord extends ScorePayload {
   createdAt: Date;
 }
 
-export async function getUserScores(uid: string, limitCount = 30): Promise<ScoreRecord[]> {
+export async function getUserScores(uid: string): Promise<ScoreRecord[]> {
   const q = query(
     collection(db, 'users', uid, 'scores'),
     orderBy('createdAt', 'desc'),
-    limit(limitCount),
   );
   const snap = await getDocs(q);
   return snap.docs.map((d) => ({
@@ -75,11 +75,22 @@ export async function getUserScores(uid: string, limitCount = 30): Promise<Score
   }));
 }
 
+/** Survival, typing and flashcards don't have a meaningful percentage score. */
+export function hasPercentScore(game: string): boolean {
+  return game !== 'survival' && game !== 'typing' && game !== 'flashcard';
+}
+
+/** Best percentage per category or game. 'typing-wpm' is the best WPM instead. */
 export async function getUserBests(uid: string): Promise<Record<string, number>> {
   const snap = await getDocs(collection(db, 'users', uid, 'scores'));
   const bests: Record<string, number> = {};
   snap.docs.forEach((d) => {
     const data = d.data() as ScorePayload;
+    if (data.game === 'typing') {
+      bests['typing-wpm'] = Math.max(bests['typing-wpm'] ?? 0, data.score);
+      return;
+    }
+    if (!hasPercentScore(data.game)) return;
     const key = data.category ?? data.game;
     bests[key] = Math.max(bests[key] ?? 0, data.pct);
   });
@@ -241,7 +252,10 @@ export async function getHallOfFame(limitCount = 10): Promise<HallOfFameEntry[]>
       userId: d.id,
       username: (d.data().username as string | undefined) ?? null,
       longestStreak: (d.data().longestStreak as number) || 0,
-      currentStreak: (d.data().currentStreak as number) || 0,
+      currentStreak: activeStreak(
+        (d.data().currentStreak as number) || 0,
+        (d.data().lastDailyDate as string | undefined) ?? null,
+      ),
     }))
     .filter((e) => e.longestStreak > 0);
 }
@@ -254,13 +268,21 @@ function yesterdayUTC(dateStr: string): string {
   return d.toISOString().slice(0, 10);
 }
 
+// The stored streak only changes when someone plays, so treat it as over once a
+// full day has been missed.
+function activeStreak(streak: number, lastDate: string | null): number {
+  const today = getTodayUTC();
+  return lastDate !== null && lastDate >= yesterdayUTC(today) ? streak : 0;
+}
+
 export async function getStreak(uid: string): Promise<StreakInfo> {
   const snap = await getDoc(doc(db, 'users', uid));
   const data = snap.data() ?? {};
+  const lastDailyDate = (data.lastDailyDate as string | undefined) ?? null;
   return {
-    currentStreak: (data.currentStreak as number) || 0,
+    currentStreak: activeStreak((data.currentStreak as number) || 0, lastDailyDate),
     longestStreak: (data.longestStreak as number) || 0,
-    lastDailyDate: (data.lastDailyDate as string | undefined) ?? null,
+    lastDailyDate,
   };
 }
 
@@ -287,7 +309,7 @@ export async function getPublicProfile(username: string): Promise<PublicProfile 
   return {
     uid,
     username: (d.username as string | undefined) ?? username,
-    currentStreak: (d.currentStreak as number) || 0,
+    currentStreak: activeStreak((d.currentStreak as number) || 0, (d.lastDailyDate as string | undefined) ?? null),
     longestStreak: (d.longestStreak as number) || 0,
     totalCorrect: (d.totalCorrect as number) || 0,
     visibility: (d.profileVisibility as ProfileVisibility | undefined) ?? 'public',
