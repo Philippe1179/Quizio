@@ -37,3 +37,7 @@ NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=
 NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
 NEXT_PUBLIC_FIREBASE_APP_ID=
 ```
+
+## Firestore rules
+
+`firestore.rules` holds the database rules. Merging changes doesn't publish them: paste the file into Firebase Console under Firestore Database > Rules, then select Publish.

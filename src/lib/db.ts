@@ -1,18 +1,21 @@
 import { db } from './firebase';
 import {
-  collection, doc, getDoc, setDoc, addDoc, getDocs, deleteDoc,
-  query, orderBy, limit, serverTimestamp, runTransaction, increment, writeBatch,
+  collection, doc, getDoc, setDoc, addDoc, getDocs, updateDoc, deleteField,
+  query, orderBy, limit, serverTimestamp, runTransaction, writeBatch,
 } from 'firebase/firestore';
 
-export async function ensureUserDoc(
-  uid: string,
-  displayName: string | null,
-  email: string | null,
-): Promise<void> {
+// User docs are readable by every signed-in player, so never store emails or
+// real names in them. Older docs had both; this removes them on sign-in.
+export async function ensureUserDoc(uid: string): Promise<void> {
   const ref = doc(db, 'users', uid);
   const snap = await getDoc(ref);
   if (!snap.exists()) {
-    await setDoc(ref, { displayName, email, createdAt: serverTimestamp() });
+    await setDoc(ref, { createdAt: serverTimestamp() }, { merge: true });
+    return;
+  }
+  const data = snap.data();
+  if ('email' in data || 'displayName' in data) {
+    await updateDoc(ref, { email: deleteField(), displayName: deleteField() });
   }
 }
 
@@ -152,27 +155,52 @@ export async function getUserDailyScoresWithRank(
   return result;
 }
 
-export async function saveDailyScore(
+/** Saves today's score, total and streak together, so they can't get out of step. */
+export async function saveDailyResult(
   uid: string,
   dateStr: string,
   payload: { score: number; total: number; pct: number; timeTaken: number },
-  username?: string | null,
-): Promise<void> {
+  username: string | null,
+): Promise<StreakInfo> {
+  const userRef = doc(db, 'users', uid);
   const entryRef = doc(db, 'dailyScores', dateStr, 'entries', uid);
-  await setDoc(entryRef, {
-    userId: uid,
-    username: username ?? null,
-    ...payload,
-    completedAt: serverTimestamp(),
+  const historyRef = doc(collection(db, 'users', uid, 'scores'));
+
+  return runTransaction(db, async (tx) => {
+    const [userSnap, entrySnap] = await Promise.all([tx.get(userRef), tx.get(entryRef)]);
+    const data = userSnap.data() ?? {};
+    const lastDate = data.lastDailyDate as string | undefined;
+    const previousStreak = (data.currentStreak as number) || 0;
+    const previousLongest = (data.longestStreak as number) || 0;
+
+    // Already saved, for example from another tab. The first score stands.
+    if (entrySnap.exists()) {
+      return { currentStreak: previousStreak, longestStreak: previousLongest, lastDailyDate: lastDate ?? null };
+    }
+
+    const currentStreak =
+      lastDate === dateStr ? previousStreak :
+      lastDate === yesterdayUTC(dateStr) ? previousStreak + 1 :
+      1;
+    const longestStreak = Math.max(previousLongest, currentStreak);
+
+    tx.set(entryRef, { userId: uid, username, ...payload, completedAt: serverTimestamp() });
+    tx.set(historyRef, {
+      game: 'daily',
+      category: null,
+      label: `Daily Challenge — ${dateStr}`,
+      ...payload,
+      createdAt: serverTimestamp(),
+    });
+    tx.set(userRef, {
+      totalCorrect: ((data.totalCorrect as number) || 0) + payload.score,
+      currentStreak,
+      longestStreak,
+      lastDailyDate: dateStr,
+    }, { merge: true });
+
+    return { currentStreak, longestStreak, lastDailyDate: dateStr };
   });
-  await addDoc(collection(db, 'users', uid, 'scores'), {
-    game: 'daily',
-    category: null,
-    label: `Daily Challenge — ${dateStr}`,
-    ...payload,
-    createdAt: serverTimestamp(),
-  });
-  await setDoc(doc(db, 'users', uid), { totalCorrect: increment(payload.score) }, { merge: true });
 }
 
 export async function getDailyLeaderboard(
@@ -234,31 +262,6 @@ export async function getStreak(uid: string): Promise<StreakInfo> {
     longestStreak: (data.longestStreak as number) || 0,
     lastDailyDate: (data.lastDailyDate as string | undefined) ?? null,
   };
-}
-
-export async function updateStreak(uid: string, dateStr: string): Promise<StreakInfo> {
-  const userRef = doc(db, 'users', uid);
-  const snap = await getDoc(userRef);
-  const data = snap.data() ?? {};
-
-  const lastDate = data.lastDailyDate as string | undefined;
-  const currentStreak = (data.currentStreak as number) || 0;
-  const longestStreak = (data.longestStreak as number) || 0;
-
-  if (lastDate === dateStr) {
-    return { currentStreak, longestStreak, lastDailyDate: lastDate };
-  }
-
-  const newStreak = lastDate === yesterdayUTC(dateStr) ? currentStreak + 1 : 1;
-  const newLongest = Math.max(longestStreak, newStreak);
-
-  await setDoc(userRef, {
-    currentStreak: newStreak,
-    longestStreak: newLongest,
-    lastDailyDate: dateStr,
-  }, { merge: true });
-
-  return { currentStreak: newStreak, longestStreak: newLongest, lastDailyDate: dateStr };
 }
 
 // ── Public profiles ───────────────────────────────────────────────────────────

@@ -33,7 +33,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(u);
       setLoading(false);
       if (u) {
-        ensureUserDoc(u.uid, u.displayName, u.email).catch(() => {});
+        ensureUserDoc(u.uid).catch(() => {});
         setUsernameLoading(true);
         try {
           const name = await getUsername(u.uid);
