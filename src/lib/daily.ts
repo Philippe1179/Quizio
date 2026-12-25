@@ -6,16 +6,8 @@ import { dailyQuestions, DAILY_EPOCH } from '@/data/dailyQuestions';
 const DAY_MS = 86400000;
 const QUESTIONS_PER_DAY = 10;
 
-// From this date on, each day mixes topics. Earlier days keep the original
-// in-order slices so archived quizzes still match their leaderboards.
-const MIXED_START = '2026-12-27';
-const DAYS_PER_BLOCK = 15;
-const BLOCK_SIZE = DAYS_PER_BLOCK * QUESTIONS_PER_DAY;
-// The first mixed block starts at the questions that were used longest ago.
-const MIXED_OFFSET = 220;
-
 // From this date on, a quiz is four questions, easy to hard, and a finale.
-const FINALE_START = '2026-12-28';
+const FINALE_START = '2026-12-25';
 const FINALE_WORTH = [5, 10, 15, 20];
 
 export type DailyQuiz = {
@@ -39,46 +31,7 @@ function mod(n: number, m: number): number {
   return ((n % m) + m) % m;
 }
 
-// Every player must get the same quiz, so the shuffle is seeded (mulberry32).
-function seededShuffle<T>(items: T[], seed: number): T[] {
-  let state = seed;
-  const random = () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let t = Math.imul(state ^ (state >>> 15), 1 | state);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  const result = [...items];
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
-}
-
-// The question list is grouped by topic. Cutting a block into 10 consecutive
-// strips and taking one question from each gives every day a spread of topics.
-// Alternating blocks keeps at least 15 days between repeats of a question.
-function getMixedQuestions(mixedDay: number): Question[] {
-  const block = Math.floor(mixedDay / DAYS_PER_BLOCK);
-  const day = mixedDay % DAYS_PER_BLOCK;
-  const blockCount = Math.floor(dailyQuestions.length / BLOCK_SIZE);
-  const start = MIXED_OFFSET + (block % blockCount) * BLOCK_SIZE;
-
-  const picks = Array.from({ length: QUESTIONS_PER_DAY }, (_, strip) => {
-    const indexes = Array.from(
-      { length: DAYS_PER_BLOCK },
-      (_, i) => (start + strip * DAYS_PER_BLOCK + i) % dailyQuestions.length,
-    );
-    return dailyQuestions[seededShuffle(indexes, block * 1000 + strip)[day]];
-  });
-  return seededShuffle(picks, 1_000_000 + mixedDay);
-}
-
 function tenQuestions(dateStr: string): Question[] {
-  const mixedDay = daysBetween(MIXED_START, dateStr);
-  if (mixedDay >= 0) return getMixedQuestions(mixedDay);
-
   const totalSlots = Math.floor(dailyQuestions.length / QUESTIONS_PER_DAY);
   const slot = mod(daysBetween(DAILY_EPOCH, dateStr), totalSlots);
   return dailyQuestions.slice(slot * QUESTIONS_PER_DAY, (slot + 1) * QUESTIONS_PER_DAY);
