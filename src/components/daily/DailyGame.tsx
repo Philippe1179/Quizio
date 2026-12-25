@@ -10,8 +10,7 @@ import { loadOrStartDailyProgress, saveDailyProgress, type DailyProgress } from 
 import { useAuth } from '@/context/AuthContext';
 import {
   getDailyScore,
-  saveDailyScore,
-  updateStreak,
+  saveDailyResult,
   getDailyLeaderboard,
   type DailyLeaderboardEntry,
   type StreakInfo,
@@ -344,11 +343,8 @@ export default function DailyGame({
     const finishedAt = progress.current?.finishedAt ?? Date.now();
     const timeTaken = startTime.current ? Math.round((finishedAt - startTime.current) / 1000) : 0;
     setBoardLoading(true);
-    Promise.all([
-      saveDailyScore(user.uid, dateStr, { score, total: round.length, pct, timeTaken }, username),
-      updateStreak(user.uid, dateStr),
-    ])
-      .then(([, streak]) => {
+    saveDailyResult(user.uid, dateStr, { score, total: round.length, pct, timeTaken }, username)
+      .then((streak) => {
         setStreakInfo(streak);
         return getDailyLeaderboard(dateStr);
       })
