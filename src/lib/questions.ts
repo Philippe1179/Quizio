@@ -39,8 +39,33 @@ export function shuffleArray<T>(arr: T[]): T[] {
   return [...arr].sort(() => Math.random() - 0.5);
 }
 
+// Ignores case, accents, punctuation, hyphens between words and a leading article.
+function normalizeAnswer(text: string): string {
+  return text
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/ø/g, 'o')
+    .replace(/&/g, ' and ')
+    .replace(/['’‘.,!?"“”()]/g, '')
+    .replace(/(?<=[a-z])[-–—](?=[a-z])/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^(the|a|an) /, '');
+}
+
+function withoutBrackets(text: string): string {
+  return text.replace(/\([^)]*\)/g, '').trim();
+}
+
 export function isCorrectAnswer(userAnswer: string, question: Question): boolean {
-  const normalize = (s: string) => s.trim().toLowerCase();
-  const accepted = [question.answer, ...(question.acceptedAnswers ?? [])];
-  return accepted.some((a) => normalize(a) === normalize(userAnswer));
+  const typed = normalizeAnswer(userAnswer);
+  const accepted = [question.answer, withoutBrackets(question.answer), ...(question.acceptedAnswers ?? [])];
+  return typed !== '' && accepted.some((a) => normalizeAnswer(a) === typed);
+}
+
+/** Long or multi-part answers aren't fair to type word for word. */
+export function isTypeable(question: Question): boolean {
+  const answer = withoutBrackets(question.answer);
+  return answer.length <= 30 && answer.split(/\s+/).length <= 4 && !answer.includes('/');
 }

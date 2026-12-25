@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ListChecks, Zap } from 'lucide-react';
+import { ListChecks, Zap, Keyboard, Layers } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import Nav from '@/components/ui/Nav';
 import { getCategoryById, gameModes } from '@/lib/categories';
@@ -8,6 +8,8 @@ import type { LucideIcon } from 'lucide-react';
 const gameModeIcons: Record<string, LucideIcon> = {
   quiz:  ListChecks,
   timed: Zap,
+  type: Keyboard,
+  flashcard: Layers,
 };
 
 export default async function CategoryPage({
