@@ -34,6 +34,16 @@ export function saveDailyProgress(dateStr: string, uid: string | undefined, prog
   } catch {}
 }
 
+/** Reads today's attempt without starting one. */
+export function peekDailyProgress(
+  dateStr: string,
+  uid: string | undefined,
+  questions: Question[],
+): DailyProgress | null {
+  return read(storageKey(dateStr, uid), questions)
+    ?? (uid ? read(storageKey(dateStr, undefined), questions) : null);
+}
+
 /** Resumes today's attempt, or starts one. A guest's attempt carries over when they sign in. */
 export function loadOrStartDailyProgress(
   dateStr: string,

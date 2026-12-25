@@ -418,11 +418,11 @@ function getCountryFill(
   clickResult: 'correct' | 'wrong' | null,
   target: string,
 ): string {
-  if (found.has(geoName)) return '#22c55e';
-  if (clickResult === 'wrong' && geoName === target) return '#ef4444';
-  if (missed.has(geoName)) return '#7f1d1d';
-  if (queueSet.has(geoName)) return '#1e1b4b';
-  return '#0f0e20';
+  if (found.has(geoName)) return 'var(--good)';
+  if (clickResult === 'wrong' && geoName === target) return 'var(--bad)';
+  if (missed.has(geoName)) return 'var(--map-missed)';
+  if (queueSet.has(geoName)) return 'var(--map-land)';
+  return 'var(--map-off)';
 }
 
 type Mode = 'click' | 'type';
@@ -585,31 +585,31 @@ export default function WorldMapGame() {
       <div className="flex-1 min-h-0 overflow-y-auto">
         <div className="flex flex-col gap-8 pb-4">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">World Map</h2>
-            <p className="text-sm text-zinc-500 mt-1">Find {ALL_COUNTRIES.length} countries on the map</p>
+            <h2 className="text-2xl font-black tracking-tight">World Map</h2>
+            <p className="text-sm text-muted mt-1">Find {ALL_COUNTRIES.length} countries on the map</p>
           </div>
 
           {/* Type Mode */}
           <button
             onClick={startTypeMode}
-            className="w-full rounded-xl border border-emerald-500/30 bg-emerald-500/10 dark:bg-emerald-950/20 p-5 text-left hover:border-emerald-500/60 hover:bg-emerald-500/10 dark:hover:bg-emerald-950/30 transition-all"
+            className="w-full rounded-xl border border-line bg-soft p-5 text-left hover:border-ink transition-all"
           >
             <p className="text-lg font-bold">Type Mode</p>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-0.5">Name all {TYPE_TOTAL} countries from memory — 15 minute timer</p>
+            <p className="text-sm text-muted mt-0.5">Name all {TYPE_TOTAL} countries from memory — 15 minute timer</p>
           </button>
 
           {/* Click Mode — All */}
           <button
             onClick={() => startGame({ type: 'all' })}
-            className="w-full rounded-xl border border-indigo-500/30 bg-indigo-500/10 dark:bg-indigo-950/20 p-5 text-left hover:border-indigo-500/60 hover:bg-indigo-500/10 dark:hover:bg-indigo-950/30 transition-all"
+            className="w-full rounded-xl border border-line bg-soft p-5 text-left hover:border-ink transition-all"
           >
             <p className="text-lg font-bold">All Countries — Click Mode</p>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-0.5">{ALL_COUNTRIES.length} countries — find each one on the map</p>
+            <p className="text-sm text-muted mt-0.5">{ALL_COUNTRIES.length} countries — find each one on the map</p>
           </button>
 
           {/* By continent */}
           <div>
-            <p className="text-sm font-medium text-zinc-600 dark:text-zinc-400 uppercase tracking-widest mb-3">By Continent</p>
+            <p className="text-sm font-medium text-muted mb-3">By Continent</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {(Object.keys(CONTINENT_META) as Continent[]).map((c) => {
                 const { label, description, color } = CONTINENT_META[c];
@@ -617,12 +617,12 @@ export default function WorldMapGame() {
                   <button
                     key={c}
                     onClick={() => startGame({ type: 'continent', value: c })}
-                    className="rounded-xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 p-4 text-left hover:border-black/25 dark:hover:border-white/25 hover:bg-black/10 dark:hover:bg-white/10 transition-all"
+                    className="rounded-xl border border-line bg-soft p-4 text-left hover:border-ink hover:bg-soft transition-all"
                   >
                     <div className="w-2 h-2 rounded-full mb-2" style={{ backgroundColor: color }} />
                     <p className="font-semibold">{label}</p>
-                    <p className="text-xs text-zinc-500 mt-0.5">{description}</p>
-                    <p className="text-xs text-zinc-600 mt-1">{continentCounts[c]} countries</p>
+                    <p className="text-xs text-muted mt-0.5">{description}</p>
+                    <p className="text-xs text-muted mt-1">{continentCounts[c]} countries</p>
                   </button>
                 );
               })}
@@ -631,24 +631,24 @@ export default function WorldMapGame() {
 
           {/* By letter */}
           <div>
-            <p className="text-sm font-medium text-zinc-600 dark:text-zinc-400 uppercase tracking-widest mb-3">Starting with Letter</p>
+            <p className="text-sm font-medium text-muted mb-3">Starting with Letter</p>
             <div className="flex flex-wrap gap-2">
               {AVAILABLE_LETTERS.map((l) => (
                 <button
                   key={l}
                   onClick={() => startGame({ type: 'letter', value: l })}
-                  className="w-10 h-10 rounded-lg border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 font-bold hover:border-black/30 dark:hover:border-white/30 hover:bg-black/10 dark:hover:bg-white/10 transition-all flex flex-col items-center justify-center gap-0"
+                  className="w-10 h-10 rounded-xl border border-line bg-soft font-bold hover:border-ink hover:bg-soft transition-all flex flex-col items-center justify-center gap-0"
                   title={`${letterCounts[l]} countries`}
                 >
                   <span className="text-sm leading-none">{l}</span>
-                  <span className="text-[8px] text-zinc-600 leading-none">{letterCounts[l]}</span>
+                  <span className="text-[8px] text-muted leading-none">{letterCounts[l]}</span>
                 </button>
               ))}
             </div>
           </div>
 
-          <Link href="/" className="text-sm text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors">
-            ← Back to home
+          <Link href="/practice" className="text-sm text-muted hover:text-ink transition-colors">
+            ← Back to practice
           </Link>
         </div>
       </div>
@@ -673,17 +673,17 @@ export default function WorldMapGame() {
       <div className="flex-1 min-h-0 overflow-y-auto">
         <div className="flex flex-col gap-6 py-4">
           <div className="flex flex-col items-center text-center gap-2">
-            <p className="text-xs text-zinc-500 uppercase tracking-widest">{label}</p>
-            <div className="text-7xl font-bold tracking-tight">{pct}%</div>
+            <p className="text-xs text-muted">{label}</p>
+            <div className="text-7xl font-black tracking-tight">{pct}%</div>
             <p className="text-xl font-semibold">{correct} / {total} correct</p>
-            <p className="text-zinc-600 dark:text-zinc-400">{message}</p>
+            <p className="text-muted">{message}</p>
           </div>
           {missedList.length > 0 && (
-            <div className="rounded-xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 p-4">
-              <p className="text-sm font-medium text-zinc-600 dark:text-zinc-400 mb-3">Missed ({missedList.length})</p>
+            <div className="rounded-xl border border-line bg-soft p-4">
+              <p className="text-sm font-medium text-muted mb-3">Missed ({missedList.length})</p>
               <div className="flex flex-wrap gap-2">
                 {missedList.map((n) => (
-                  <span key={n} className="text-xs px-2 py-1 rounded bg-black/10 dark:bg-white/10 text-zinc-700 dark:text-zinc-300">
+                  <span key={n} className="text-xs px-2 py-1 rounded bg-soft text-ink">
                     {n}
                   </span>
                 ))}
@@ -693,18 +693,18 @@ export default function WorldMapGame() {
           <div className="flex gap-3 justify-center flex-wrap">
             <button
               onClick={isType ? startTypeMode : () => startGame(filter)}
-              className="px-5 py-2.5 rounded-lg border border-black/20 dark:border-white/20 font-medium hover:border-black/40 dark:hover:border-white/40 transition-colors"
+              className="px-5 py-2.5 rounded-xl border border-line-strong font-medium hover:border-ink transition-colors"
             >
               Play Again
             </button>
             <button
               onClick={() => setPhase('select')}
-              className="px-5 py-2.5 rounded-lg bg-black/10 dark:bg-white/10 font-medium hover:bg-black/15 dark:hover:bg-white/15 transition-colors"
+              className="px-5 py-2.5 rounded-xl bg-soft font-medium hover:bg-line transition-colors"
             >
               {isType ? 'Back' : 'Change Filter'}
             </button>
-            <Link href="/" className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-500 transition-colors">
-              Home
+            <Link href="/practice" className="px-5 py-2.5 rounded-xl bg-ink text-paper font-medium hover:opacity-85 transition-colors">
+              More games
             </Link>
           </div>
         </div>
@@ -724,12 +724,12 @@ export default function WorldMapGame() {
     <div className="absolute top-2 right-2 z-10 flex flex-col gap-1">
       <button
         onClick={() => setPosition((p) => ({ ...p, zoom: Math.min(p.zoom * 1.5, 12) }))}
-        className="w-7 h-7 rounded bg-white/10 hover:bg-white/20 text-zinc-300 font-bold text-base flex items-center justify-center transition-colors"
+        className="w-7 h-7 rounded border border-line bg-paper hover:bg-soft text-ink font-bold text-base flex items-center justify-center transition-colors"
         title="Zoom in"
       >+</button>
       <button
         onClick={() => setPosition((p) => ({ ...p, zoom: Math.max(p.zoom / 1.5, 1) }))}
-        className="w-7 h-7 rounded bg-white/10 hover:bg-white/20 text-zinc-300 font-bold text-base flex items-center justify-center transition-colors"
+        className="w-7 h-7 rounded border border-line bg-paper hover:bg-soft text-ink font-bold text-base flex items-center justify-center transition-colors"
         title="Zoom out"
       >−</button>
       {(position.zoom > 1.1 ||
@@ -737,7 +737,7 @@ export default function WorldMapGame() {
         Math.abs(position.coordinates[1] - homePosition[1]) > 2) && (
         <button
           onClick={() => setPosition({ coordinates: homePosition, zoom: 1 })}
-          className="w-7 h-7 rounded bg-white/10 hover:bg-white/20 text-zinc-300 text-sm flex items-center justify-center transition-colors"
+          className="w-7 h-7 rounded border border-line bg-paper hover:bg-soft text-ink text-sm flex items-center justify-center transition-colors"
           title="Reset zoom"
         >↺</button>
       )}
@@ -749,35 +749,35 @@ export default function WorldMapGame() {
 
       {isType ? (
         /* ── Type mode top bar ── */
-        <div className="flex items-center gap-3 rounded-xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 px-4 py-2 flex-shrink-0">
+        <div className="flex items-center gap-3 rounded-xl border border-line bg-soft px-4 py-2 flex-shrink-0">
           <input
             autoFocus
             type="text"
             value={typeInput}
             onChange={(e) => handleTypeInput(e.target.value)}
             placeholder="Type a country name…"
-            className="flex-1 bg-transparent outline-none text-base placeholder:text-zinc-600"
+            className="flex-1 bg-transparent outline-none text-base placeholder:text-muted"
           />
-          <span className="text-sm text-zinc-600 dark:text-zinc-400 whitespace-nowrap">{typeFound.size} / {TYPE_TOTAL}</span>
-          <span className={`text-sm font-mono font-bold whitespace-nowrap ${timeLeft < 60 ? 'text-red-600 dark:text-red-400' : 'text-zinc-700 dark:text-zinc-300'}`}>
+          <span className="text-sm text-muted whitespace-nowrap">{typeFound.size} / {TYPE_TOTAL}</span>
+          <span className={`text-sm font-mono font-bold whitespace-nowrap ${timeLeft < 60 ? 'text-bad' : 'text-ink'}`}>
             {typeMinutes}:{typeSecs.toString().padStart(2, '0')}
           </span>
         </div>
       ) : (
         /* ── Click mode top bars ── */
         <>
-          <div className="flex items-center justify-between text-sm text-zinc-600 dark:text-zinc-400 flex-shrink-0">
+          <div className="flex items-center justify-between text-sm text-muted flex-shrink-0">
             <span>{index + 1} / {queue.length}</span>
             <div className="flex items-center gap-3">
-              <span className="text-xs text-zinc-600">{filterLabel(filter)}</span>
+              <span className="text-xs text-muted">{filterLabel(filter)}</span>
               <span>{score} correct</span>
             </div>
           </div>
-          <div className="h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden flex-shrink-0">
-            <div className="h-full bg-indigo-500 rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
+          <div className="h-1.5 rounded-full bg-soft overflow-hidden flex-shrink-0">
+            <div className="h-full bg-ink rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
           </div>
-          <div className="flex items-center gap-3 rounded-xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 px-4 py-2 flex-shrink-0">
-            <p className="text-[10px] text-zinc-500 uppercase tracking-widest whitespace-nowrap">Find</p>
+          <div className="flex items-center gap-3 rounded-xl border border-line bg-soft px-4 py-2 flex-shrink-0">
+            <p className="text-[10px] text-muted whitespace-nowrap">Find</p>
             {flagUrl(target) && (
               <Image
                 src={flagUrl(target)!}
@@ -789,18 +789,18 @@ export default function WorldMapGame() {
             )}
             <p className="text-xl font-bold flex-1">{displayName(target)}</p>
             <p className="text-sm font-medium w-36 text-right">
-              {clickResult === 'correct' && <span className="text-green-700 dark:text-green-400">✓ Correct!</span>}
-              {clickResult === 'wrong' && <span className="text-red-600 dark:text-red-400">✗ Missed</span>}
+              {clickResult === 'correct' && <span className="text-good">✓ Correct!</span>}
+              {clickResult === 'wrong' && <span className="text-bad">✗ Missed</span>}
             </p>
           </div>
         </>
       )}
 
       {/* Map */}
-      <div className="flex-1 min-h-0 rounded-xl overflow-hidden border border-black/10 dark:border-white/10 bg-[#0a0918] relative">
+      <div className="flex-1 min-h-0 rounded-xl overflow-hidden border border-line bg-map-off relative">
         {zoomControls}
         {isType && notification && (
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 bg-emerald-900/90 text-emerald-300 text-sm font-semibold px-4 py-2 rounded-lg border border-emerald-700/50 whitespace-nowrap pointer-events-none">
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 bg-good-soft text-good text-sm font-semibold px-4 py-2 rounded-xl border border-good whitespace-nowrap pointer-events-none">
             ✓ {notification} — too small to show on map
           </div>
         )}
@@ -820,7 +820,7 @@ export default function WorldMapGame() {
                 geographies.map((geo) => {
                   const name: string = geo.properties.name;
                   const fill = isType
-                    ? (typeFoundGeos.has(name) ? '#22c55e' : '#0f0e20')
+                    ? (typeFoundGeos.has(name) ? 'var(--good)' : 'var(--map-off)')
                     : getCountryFill(name, queueSet, found, missed, clickResult, target);
                   const isClickable =
                     !isType && queueSet.has(name) && clickResult === null && !found.has(name) && !missed.has(name);
@@ -830,13 +830,13 @@ export default function WorldMapGame() {
                       geography={geo}
                       onClick={isType ? undefined : () => handleClick(name)}
                       fill={fill}
-                      stroke="#07060f"
+                      stroke="var(--paper)"
                       strokeWidth={0.4}
                       style={{
                         default: { outline: 'none' },
                         hover: {
                           outline: 'none',
-                          fill: isClickable ? '#4338ca' : fill,
+                          fill: isClickable ? 'var(--day)' : fill,
                           cursor: isClickable ? 'pointer' : 'default',
                         },
                         pressed: { outline: 'none' },
@@ -855,16 +855,16 @@ export default function WorldMapGame() {
         <div className="flex justify-center flex-shrink-0">
           <button
             onClick={() => setPhase('done')}
-            className="text-xs text-zinc-600 hover:text-zinc-600 dark:hover:text-zinc-400 transition-colors"
+            className="text-xs text-muted hover:text-ink transition-colors"
           >
             Give up
           </button>
         </div>
       ) : (
-        <div className="flex gap-4 text-xs text-zinc-500 justify-center flex-wrap flex-shrink-0">
-          <div className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-[#1e1b4b]" /> Active</div>
-          <div className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-[#22c55e]" /> Correct</div>
-          <div className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-[#7f1d1d]" /> Missed</div>
+        <div className="flex gap-4 text-xs text-muted justify-center flex-wrap flex-shrink-0">
+          <div className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-map-land" /> Active</div>
+          <div className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-good" /> Correct</div>
+          <div className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-map-missed" /> Missed</div>
         </div>
       )}
     </div>

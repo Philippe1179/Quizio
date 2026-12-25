@@ -1,18 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Gabarito } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import UsernameModal from "@/components/ui/UsernameModal";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const gabarito = Gabarito({
+  variable: "--font-gabarito",
+  subsets: ["latin", "latin-ext"],
 });
 
 export const viewport: Viewport = {
@@ -21,16 +16,17 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: "Quizio",
-  description: "A trivia and learning app with multiple game modes, geography maps, and AI-generated questions.",
+  description: "A daily trivia quiz to play with your friends, plus practice games for geography, history, science and more.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     title: "Quizio",
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
   },
 };
 
-const themeScript = `(function(){try{var t=localStorage.getItem('quizio-theme');if(t==='light'){document.documentElement.classList.remove('dark')}else{document.documentElement.classList.add('dark')}}catch(e){}})()`;
+// Runs before first paint. The quiz day changes at midnight UTC, so the color does too.
+const themeScript = `(function(){var d=document.documentElement;d.dataset.day=new Date().getUTCDay();try{if(localStorage.getItem('quizio-theme')==='dark')d.classList.add('dark')}catch(e){}})()`;
 
 export default function RootLayout({
   children,
@@ -40,13 +36,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
+      className={`${gabarito.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-full flex flex-col">
-        <div aria-hidden="true" className="app-bg fixed inset-0 -z-10 pointer-events-none" />
         <ThemeProvider>
           <AuthProvider>
             <UsernameModal />

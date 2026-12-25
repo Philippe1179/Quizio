@@ -80,21 +80,20 @@ export function hasPercentScore(game: string): boolean {
   return game !== 'survival' && game !== 'typing' && game !== 'flashcard';
 }
 
-/** Best percentage per category or game. 'typing-wpm' is the best WPM instead. */
+/** Best percentage per category or game. */
+export function bestsFromScores(scores: ScorePayload[]): Record<string, number> {
+  const bests: Record<string, number> = {};
+  for (const { game, category, pct } of scores) {
+    if (!hasPercentScore(game)) continue;
+    const key = category ?? game;
+    bests[key] = Math.max(bests[key] ?? 0, pct);
+  }
+  return bests;
+}
+
 export async function getUserBests(uid: string): Promise<Record<string, number>> {
   const snap = await getDocs(collection(db, 'users', uid, 'scores'));
-  const bests: Record<string, number> = {};
-  snap.docs.forEach((d) => {
-    const data = d.data() as ScorePayload;
-    if (data.game === 'typing') {
-      bests['typing-wpm'] = Math.max(bests['typing-wpm'] ?? 0, data.score);
-      return;
-    }
-    if (!hasPercentScore(data.game)) return;
-    const key = data.category ?? data.game;
-    bests[key] = Math.max(bests[key] ?? 0, data.pct);
-  });
-  return bests;
+  return bestsFromScores(snap.docs.map((d) => d.data() as ScorePayload));
 }
 
 // ── Daily challenge ────────────────────────────────────────────────────────────
@@ -386,65 +385,6 @@ export async function getAllSurvivalLeaderboards(
     categoryIds.map((id) => getSurvivalLeaderboard(id, limitCount).then((entries) => [id, entries] as const))
   );
   return Object.fromEntries(results);
-}
-
-// ── Typing speed ──────────────────────────────────────────────────────────────
-
-export interface TypingEntry {
-  userId: string;
-  username: string | null;
-  wpm: number;
-  accuracy: number;
-  attribution?: string | null;
-  wordCount?: number | null;
-}
-
-export async function saveTypingScore(
-  uid: string,
-  wpm: number,
-  accuracy: number,
-  username: string | null,
-  attribution?: string | null,
-  wordCount?: number | null,
-): Promise<void> {
-  const ref = doc(db, 'typingScores', 'global', 'entries', uid);
-  const existing = await getDoc(ref);
-  const best = (existing.data()?.wpm as number) || 0;
-  if (wpm > best) {
-    await setDoc(ref, {
-      userId: uid,
-      username: username ?? null,
-      wpm,
-      accuracy,
-      attribution: attribution ?? null,
-      wordCount: wordCount ?? null,
-      updatedAt: serverTimestamp(),
-    });
-  }
-  await addDoc(collection(db, 'users', uid, 'scores'), {
-    game: 'typing',
-    category: null,
-    label: `Typing Speed — ${wpm} WPM`,
-    score: wpm,
-    total: 150,
-    pct: Math.min(100, Math.round((wpm / 150) * 100)),
-    createdAt: serverTimestamp(),
-  });
-}
-
-export async function getTypingLeaderboard(limitCount = 10): Promise<TypingEntry[]> {
-  const snap = await getDocs(collection(db, 'typingScores', 'global', 'entries'));
-  return snap.docs
-    .map((d) => ({
-      userId: d.id,
-      username: (d.data().username as string | undefined) ?? null,
-      wpm: (d.data().wpm as number) || 0,
-      accuracy: (d.data().accuracy as number) || 0,
-      attribution: (d.data().attribution as string | undefined) ?? null,
-      wordCount: (d.data().wordCount as number | undefined) ?? null,
-    }))
-    .sort((a, b) => b.wpm - a.wpm)
-    .slice(0, limitCount);
 }
 
 // ── All-time leaderboard ───────────────────────────────────────────────────────

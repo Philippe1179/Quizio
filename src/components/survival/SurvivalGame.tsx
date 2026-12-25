@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { Flame } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { shuffleArray, type Question } from '@/lib/questions';
@@ -10,13 +11,6 @@ import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
 type Phase = 'playing' | 'answered' | 'done' | 'survived';
-
-function medal(rank: number) {
-  if (rank === 1) return '🥇';
-  if (rank === 2) return '🥈';
-  if (rank === 3) return '🥉';
-  return `${rank}`;
-}
 
 export default function SurvivalGame({
   questions,
@@ -122,35 +116,35 @@ export default function SurvivalGame({
       <div className={`flex flex-col gap-6 ${phase === 'answered' ? 'pb-28' : 'pb-4'}`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="text-3xl">🔥</span>
+            <Flame className="h-8 w-8" aria-hidden />
             <div className="relative">
               <span className="text-4xl font-bold tabular-nums">{streak}</span>
               {showPlus && (
-                <span className="absolute inset-x-0 -top-5 text-center text-green-700 dark:text-green-400 font-bold pointer-events-none animate-float-up">
+                <span className="absolute inset-x-0 -top-5 text-center text-good font-bold pointer-events-none animate-float-up">
                   +1
                 </span>
               )}
             </div>
-            <span className="text-sm text-zinc-500">correct</span>
+            <span className="text-sm text-muted">correct</span>
           </div>
-          <span className="text-xs text-zinc-600 tabular-nums">Q{index + 1}</span>
+          <span className="text-xs text-muted tabular-nums">Q{index + 1}</span>
         </div>
 
         <div className={`flex flex-col gap-6 transition-opacity duration-150 ${fading ? 'opacity-0' : 'opacity-100'}`}>
-          <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 px-6 py-8">
+          <div className="rounded-2xl border border-line bg-soft px-6 py-8">
             <p className="text-lg font-semibold leading-snug">{current.question}</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {current.options.map((option) => {
-              let cls = 'border-black/10 dark:border-white/10 hover:border-black/30 dark:hover:border-white/30';
+              let cls = 'border-line hover:border-ink';
               if (phase === 'answered') {
                 if (option === current.answer) {
-                  cls = 'border-green-500 bg-green-500/10 text-green-600 dark:text-green-300';
+                  cls = 'border-good bg-good/10 text-good';
                 } else if (option === selected) {
-                  cls = 'border-red-500 bg-red-500/10 text-red-600 dark:text-red-300';
+                  cls = 'border-bad bg-bad/10 text-bad';
                 } else {
-                  cls = 'border-black/5 dark:border-white/5 text-zinc-400 dark:text-zinc-600';
+                  cls = 'border-line text-muted';
                 }
               }
               return (
@@ -169,7 +163,7 @@ export default function SurvivalGame({
           {phase === 'answered' && (
             <div ref={feedbackRef} className="flex flex-col gap-3">
               {current.explanation && (
-                <div className="rounded-xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 px-4 py-3 text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+                <div className="rounded-xl border border-line bg-soft px-4 py-3 text-sm text-ink leading-relaxed">
                   {current.explanation}
                 </div>
               )}
@@ -183,17 +177,17 @@ export default function SurvivalGame({
         <div
           className={`fixed bottom-0 left-0 right-0 z-50 border-t px-4 py-3 flex items-center justify-between gap-4 animate-fade-in ${
             selected === current.answer
-              ? 'border-green-500/30 bg-green-100/95 dark:bg-green-950/90'
-              : 'border-red-500/30 bg-red-100/95 dark:bg-red-950/90'
+              ? 'border-good/40 bg-good-soft'
+              : 'border-bad/40 bg-bad-soft'
           }`}
           style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
         >
-          <p className={`font-semibold text-sm ${selected === current.answer ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+          <p className={`font-semibold text-sm ${selected === current.answer ? 'text-good' : 'text-bad'}`}>
             {selected === current.answer ? 'Correct!' : `Answer: ${current.answer}`}
           </p>
           <button
             onClick={handleNext}
-            className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-500 active:bg-indigo-700 font-medium transition-colors text-sm shrink-0"
+            className="px-5 py-2.5 rounded-xl bg-ink text-paper hover:opacity-85  font-medium transition-colors text-sm shrink-0"
           >
             {selected === current.answer ? 'Next Question' : 'See Results'}
           </button>
@@ -209,36 +203,35 @@ export default function SurvivalGame({
   return (
     <div className="flex flex-col gap-8">
       <div className="text-center flex flex-col items-center gap-3">
-        <span className="text-5xl">{survived ? '🏆' : '💀'}</span>
-        <h2 className="text-3xl font-bold tracking-tight">
+        <h2 className="text-3xl font-black tracking-tight">
           {survived ? 'You Survived!' : 'Game Over'}
         </h2>
         {newBest && (
-          <span className="text-xs font-semibold px-3 py-1 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30">
-            🎉 New personal best!
+          <span className="text-xs font-semibold px-3 py-1 rounded-full bg-warn/10 text-warn border border-warn/40">
+            New personal best!
           </span>
         )}
         <div className="mt-1">
-          <p className="text-6xl font-bold tabular-nums text-indigo-600 dark:text-indigo-400">{streak}</p>
-          <p className="text-sm text-zinc-500 mt-1">
+          <p className="text-6xl font-bold tabular-nums text-ink">{streak}</p>
+          <p className="text-sm text-muted mt-1">
             {survived
               ? `Perfect — all ${streak} questions answered correctly`
               : `${streak === 1 ? '1 question' : `${streak} questions`} correct`}
           </p>
         </div>
         {personalBest > 0 && !newBest && (
-          <p className="text-xs text-zinc-600">Personal best: {personalBest}</p>
+          <p className="text-xs text-muted">Personal best: {personalBest}</p>
         )}
       </div>
 
       {/* Correct answer reveal */}
       {!survived && (
-        <div className="rounded-xl border border-red-500/20 bg-red-500/5 px-5 py-4 flex flex-col gap-1">
-          <p className="text-xs text-zinc-500">Correct answer</p>
-          <p className="text-sm font-semibold text-green-500 dark:text-green-400">{current.answer}</p>
-          <p className="text-xs text-zinc-500 mt-0.5 leading-relaxed">{current.question}</p>
+        <div className="rounded-xl border border-bad/40 bg-bad/10 px-5 py-4 flex flex-col gap-1">
+          <p className="text-xs text-muted">Correct answer</p>
+          <p className="text-sm font-semibold text-good">{current.answer}</p>
+          <p className="text-xs text-muted mt-0.5 leading-relaxed">{current.question}</p>
           {current.explanation && (
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-2 leading-relaxed border-t border-black/5 dark:border-white/5 pt-2">{current.explanation}</p>
+            <p className="text-xs text-muted mt-2 leading-relaxed border-t border-line pt-2">{current.explanation}</p>
           )}
           {current.geoName && <CountryMap geoName={current.geoName} />}
         </div>
@@ -247,7 +240,7 @@ export default function SurvivalGame({
       {/* Leaderboard */}
       {leaderboard.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h3 className="text-xs font-semibold text-zinc-500 uppercase tracking-widest">
+          <h3 className="text-lg font-extrabold">
             Top Scores — {categoryLabel}
           </h3>
           <div className="flex flex-col gap-2">
@@ -257,17 +250,17 @@ export default function SurvivalGame({
                 <div
                   key={entry.userId}
                   className={`flex items-center gap-3 rounded-xl border px-4 py-3 ${
-                    isYou ? 'border-indigo-500/40 bg-indigo-500/10 dark:bg-indigo-950/20' : 'border-black/10 dark:border-white/10'
+                    isYou ? 'border-ink bg-day/25' : 'border-line'
                   }`}
                 >
-                  <span className="w-6 text-center text-sm font-bold text-zinc-600 dark:text-zinc-400 flex-shrink-0">
-                    {medal(i + 1)}
+                  <span className="w-6 text-center text-sm font-bold text-muted flex-shrink-0">
+                    {i + 1}
                   </span>
-                  <span className={`flex-1 text-sm font-medium truncate ${isYou ? 'text-indigo-600 dark:text-indigo-400' : ''}`}>
+                  <span className={`flex-1 text-sm font-medium truncate ${isYou ? 'text-ink' : ''}`}>
                     {entry.username ?? 'Anonymous'}
-                    {isYou && <span className="ml-2 text-xs text-indigo-600 dark:text-indigo-400">you</span>}
+                    {isYou && <span className="ml-2 text-xs text-ink">you</span>}
                   </span>
-                  <span className="text-xl font-bold tabular-nums text-indigo-600 dark:text-indigo-400 flex-shrink-0">
+                  <span className="text-xl font-bold tabular-nums text-ink flex-shrink-0">
                     {entry.score}
                   </span>
                 </div>
@@ -279,14 +272,14 @@ export default function SurvivalGame({
 
       <div className="flex gap-3">
         <Link
-          href="/survival"
-          className="flex-1 px-4 py-3 rounded-xl border border-black/10 dark:border-white/10 text-sm font-medium text-zinc-500 hover:border-black/30 dark:hover:border-white/30 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors text-center"
+          href="/practice"
+          className="flex-1 px-4 py-3 rounded-xl border border-line text-sm font-medium text-muted hover:border-ink hover:text-ink transition-colors text-center"
         >
           Change Category
         </Link>
         <button
           onClick={onReset}
-          className="flex-1 px-4 py-3 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-500 transition-colors"
+          className="flex-1 px-4 py-3 rounded-xl bg-ink text-paper text-sm font-bold hover:opacity-85 transition-colors"
         >
           Try Again
         </button>

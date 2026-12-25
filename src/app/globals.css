@@ -3,20 +3,79 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #0f0f1a;
-  --foreground: #ededed;
+  --paper: #ffffff;
+  --ink: #17130f;
+  --muted: #655c54;
+  --soft: #f5f2ef;
+  --line: #e6e1dc;
+  --line-strong: #cfc8c1;
+  --good: #1a7a45;
+  --good-soft: #dff3e6;
+  --bad: #c2321f;
+  --bad-soft: #fde5e0;
+  --warn: #8f5a00;
+  --map-land: #cfc6bd;
+  --map-off: #ebe6e1;
+  --map-missed: #eaa79c;
+
+  /* Every weekday has its own color. Text on top of them is always --on-day. */
+  --on-day: #17130f;
+  --day-0: #b9a5ff;
+  --day-1: #6fbcff;
+  --day-2: #ffb02e;
+  --day-3: #5fd6b4;
+  --day-4: #ff7f5c;
+  --day-5: #ff9ccb;
+  --day-6: #ffd93b;
+  --day: var(--day-4);
 }
 
-html:not(.dark) {
-  --background: #f5f4ff;
-  --foreground: #111118;
+.dark {
+  --paper: #17130f;
+  --ink: #f8f4f0;
+  --muted: #b5aba1;
+  --soft: #241f1a;
+  --line: #38312a;
+  --line-strong: #564c42;
+  --good: #6cd596;
+  --good-soft: #1c3a28;
+  --bad: #ff9482;
+  --bad-soft: #47201a;
+  --warn: #ffc24d;
+  --map-land: #5a4f45;
+  --map-off: #2c2620;
+  --map-missed: #8a3b2e;
 }
+
+/* Set before first paint by the script in layout.tsx. */
+[data-day="0"] { --day: var(--day-0); }
+[data-day="1"] { --day: var(--day-1); }
+[data-day="2"] { --day: var(--day-2); }
+[data-day="3"] { --day: var(--day-3); }
+[data-day="4"] { --day: var(--day-4); }
+[data-day="5"] { --day: var(--day-5); }
+[data-day="6"] { --day: var(--day-6); }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-warn: var(--warn);
+  --color-map-land: var(--map-land);
+  --color-map-off: var(--map-off);
+  --color-map-missed: var(--map-missed);
+  --color-day: var(--day);
+  --color-on-day: var(--on-day);
+  --font-sans: var(--font-gabarito);
+  --radius-xl: 1.1rem;
+  --radius-2xl: 1.35rem;
 }
 
 .card-container {
@@ -43,23 +102,10 @@ html:not(.dark) {
   transform: rotateY(180deg);
 }
 
-.app-bg {
-  background-color: var(--background);
-  background-image:
-    radial-gradient(ellipse 80% 60% at 15% 0%, rgba(99,102,241,0.13) 0%, transparent 100%),
-    radial-gradient(ellipse 60% 50% at 85% 100%, rgba(139,92,246,0.09) 0%, transparent 100%);
-}
-
-html:not(.dark) .app-bg {
-  background-image:
-    radial-gradient(ellipse 80% 60% at 15% 0%, rgba(99,102,241,0.07) 0%, transparent 100%),
-    radial-gradient(ellipse 60% 50% at 85% 100%, rgba(139,92,246,0.05) 0%, transparent 100%);
-}
-
 body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans, Arial, Helvetica, sans-serif);
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-gabarito), 'Trebuchet MS', sans-serif;
   min-height: 100vh;
 }
 
@@ -72,15 +118,6 @@ body {
   animation: fadeIn 0.4s ease-out both;
 }
 
-@keyframes floatBob {
-  0%, 100% { transform: translateY(0px); }
-  50%       { transform: translateY(-18px); }
-}
-
-.animate-float-bob {
-  animation: floatBob ease-in-out infinite;
-}
-
 @keyframes floatUp {
   0%   { opacity: 1; transform: translateY(0); }
   100% { opacity: 0; transform: translateY(-2rem); }
@@ -88,4 +125,16 @@ body {
 
 .animate-float-up {
   animation: floatUp 700ms ease-out forwards;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -142,17 +142,17 @@ export default function USAMapGame() {
 
   const getStateFill = useCallback(
     (stateName: string): string => {
-      if (answered.has(stateName)) return '#22c55e';
-      if (missed.has(stateName)) return '#7f1d1d';
+      if (answered.has(stateName)) return 'var(--good)';
+      if (missed.has(stateName)) return 'var(--map-missed)';
       if (mode === 'click') {
         if (clickResult !== null) {
-          if (stateName === target) return clickResult === 'correct' ? '#22c55e' : '#ef4444';
+          if (stateName === target) return clickResult === 'correct' ? 'var(--good)' : 'var(--bad)';
         }
-        return '#1e1b4b';
+        return 'var(--map-land)';
       } else {
-        if (stateName !== target) return '#1e1b4b';
-        if (!submitted) return '#6366f1';
-        return nameResult === 'correct' ? '#22c55e' : '#ef4444';
+        if (stateName !== target) return 'var(--map-land)';
+        if (!submitted) return 'var(--day)';
+        return nameResult === 'correct' ? 'var(--good)' : 'var(--bad)';
       }
     },
     [answered, missed, mode, clickResult, target, submitted, nameResult]
@@ -162,29 +162,29 @@ export default function USAMapGame() {
   if (phase === 'select') {
     return (
       <div className="flex flex-col gap-6">
-        <p className="text-zinc-600 dark:text-zinc-400">Choose how you want to play:</p>
+        <p className="text-muted">Choose how you want to play:</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <button
             onClick={() => startGame('click')}
-            className="group rounded-xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 p-6 text-left hover:border-indigo-500/40 hover:bg-indigo-500/10 dark:hover:bg-indigo-950/20 transition-all"
+            className="group rounded-xl border border-line bg-soft p-6 text-left hover:border-ink hover:bg-soft transition-all"
           >
             <p className="text-lg font-bold mb-2">Find the State</p>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            <p className="text-sm text-muted">
               A state name is shown — click the correct state on the map.
             </p>
           </button>
           <button
             onClick={() => startGame('name')}
-            className="group rounded-xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 p-6 text-left hover:border-indigo-500/40 hover:bg-indigo-500/10 dark:hover:bg-indigo-950/20 transition-all"
+            className="group rounded-xl border border-line bg-soft p-6 text-left hover:border-ink hover:bg-soft transition-all"
           >
             <p className="text-lg font-bold mb-2">Name the State</p>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            <p className="text-sm text-muted">
               A state is highlighted on the map — type its name.
             </p>
           </button>
         </div>
-        <Link href="/" className="text-sm text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors">
-          ← Back to home
+        <Link href="/practice" className="text-sm text-muted hover:text-ink transition-colors">
+          ← Back to practice
         </Link>
       </div>
     );
@@ -196,24 +196,24 @@ export default function USAMapGame() {
     const message = pct >= 80 ? 'Great work!' : pct >= 50 ? 'Good effort!' : 'Keep practicing!';
     return (
       <div className="flex flex-col items-center text-center gap-4 py-8">
-        <div className="text-7xl font-bold tracking-tight">{pct}%</div>
+        <div className="text-7xl font-black tracking-tight">{pct}%</div>
         <p className="text-xl font-semibold">{score} / {queue.length} correct</p>
-        <p className="text-zinc-600 dark:text-zinc-400">{message}</p>
+        <p className="text-muted">{message}</p>
         <div className="flex gap-3 mt-6 flex-wrap justify-center">
           <button
             onClick={() => startGame(mode)}
-            className="px-5 py-2.5 rounded-lg border border-black/20 dark:border-white/20 font-medium hover:border-black/40 dark:hover:border-white/40 transition-colors"
+            className="px-5 py-2.5 rounded-xl border border-line-strong font-medium hover:border-ink transition-colors"
           >
             Play Again
           </button>
           <button
             onClick={() => setPhase('select')}
-            className="px-5 py-2.5 rounded-lg bg-black/10 dark:bg-white/10 font-medium hover:bg-black/15 dark:hover:bg-white/15 transition-colors"
+            className="px-5 py-2.5 rounded-xl bg-soft font-medium hover:bg-line transition-colors"
           >
             Change Mode
           </button>
-          <Link href="/" className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-500 transition-colors">
-            Home
+          <Link href="/practice" className="px-5 py-2.5 rounded-xl bg-ink text-paper font-medium hover:opacity-85 transition-colors">
+            More games
           </Link>
         </div>
       </div>
@@ -226,36 +226,36 @@ export default function USAMapGame() {
   return (
     <div className="flex flex-col gap-4">
       {/* Header */}
-      <div className="flex items-center justify-between text-sm text-zinc-600 dark:text-zinc-400">
+      <div className="flex items-center justify-between text-sm text-muted">
         <span>{index + 1} / {queue.length}</span>
         <span>{score} correct</span>
       </div>
-      <div className="h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+      <div className="h-1.5 rounded-full bg-soft overflow-hidden">
         <div
-          className="h-full bg-indigo-500 rounded-full transition-all duration-500"
+          className="h-full bg-ink rounded-full transition-all duration-500"
           style={{ width: `${progress}%` }}
         />
       </div>
 
       {/* Prompt */}
       {mode === 'click' ? (
-        <div className="rounded-xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 px-6 py-4 text-center">
-          <p className="text-xs text-zinc-500 uppercase tracking-widest mb-1">Find the state</p>
+        <div className="rounded-xl border border-line bg-soft px-6 py-4 text-center">
+          <p className="text-xs text-muted mb-1">Find the state</p>
           <p className="text-2xl font-bold">{target}</p>
           <p className="text-sm mt-2 h-5">
-            {clickResult === 'correct' && <span className="text-green-700 dark:text-green-400">✓ Correct!</span>}
-            {clickResult === 'wrong' && <span className="text-red-600 dark:text-red-400">✗ Wrong — state highlighted in red</span>}
+            {clickResult === 'correct' && <span className="text-good">✓ Correct!</span>}
+            {clickResult === 'wrong' && <span className="text-bad">✗ Wrong — state highlighted in red</span>}
           </p>
         </div>
       ) : (
-        <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 dark:bg-indigo-950/20 px-6 py-4 text-center">
-          <p className="text-xs text-indigo-600 dark:text-indigo-400 uppercase tracking-widest mb-1">Name the highlighted state</p>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">The indigo state on the map — what is it called?</p>
+        <div className="rounded-xl border border-ink bg-day/25 px-6 py-4 text-center">
+          <p className="text-xs text-ink mb-1">Name the highlighted state</p>
+          <p className="text-sm text-muted">What is the highlighted state called?</p>
         </div>
       )}
 
       {/* Map */}
-      <div className="rounded-xl overflow-hidden border border-black/10 dark:border-white/10 bg-[#12102a]">
+      <div className="rounded-xl overflow-hidden border border-line bg-map-off">
         <ComposableMap
           projection="geoAlbersUsa"
           style={{ width: '100%', height: 'auto' }}
@@ -271,13 +271,13 @@ export default function USAMapGame() {
                     geography={geo}
                     onClick={() => mode === 'click' && handleClickState(name)}
                     fill={fill}
-                    stroke="#0f0f1a"
+                    stroke="var(--paper)"
                     strokeWidth={0.5}
                     style={{
                       default: { outline: 'none' },
                       hover: {
                         outline: 'none',
-                        fill: mode === 'click' && clickResult === null && !answered.has(name) && !missed.has(name) ? '#4338ca' : fill,
+                        fill: mode === 'click' && clickResult === null && !answered.has(name) && !missed.has(name) ? 'var(--day)' : fill,
                         cursor: mode === 'click' && !answered.has(name) && !missed.has(name) ? 'pointer' : 'default',
                       },
                       pressed: { outline: 'none' },
@@ -303,38 +303,38 @@ export default function USAMapGame() {
             }}
             disabled={submitted}
             placeholder="Type the state name..."
-            className={`w-full rounded-xl px-5 py-4 text-lg font-medium bg-black/5 dark:bg-white/5 border outline-none transition-all ${
+            className={`w-full rounded-xl px-5 py-4 text-lg font-medium bg-soft border outline-none transition-all ${
               !submitted
-                ? 'border-black/10 dark:border-white/10 focus:border-indigo-500/60 placeholder:text-zinc-600'
+                ? 'border-line focus:border-ink placeholder:text-muted'
                 : nameResult === 'correct'
-                ? 'border-green-500/60 bg-green-500/10 dark:bg-green-950/20 text-green-700 dark:text-green-300'
-                : 'border-red-500/60 bg-red-500/10 dark:bg-red-950/20 text-red-700 dark:text-red-300'
+                ? 'border-good bg-good/10 text-good'
+                : 'border-bad bg-bad/10 text-bad'
             }`}
           />
           {!submitted ? (
             <button
               onClick={handleSubmit}
               disabled={!input.trim()}
-              className="w-full py-3 rounded-xl bg-indigo-600 text-white font-medium hover:bg-indigo-500 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              className="w-full py-3 rounded-xl bg-ink text-paper font-medium hover:opacity-85 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
               Submit
             </button>
           ) : (
             <div className="flex flex-col gap-3">
               {nameResult === 'correct' ? (
-                <p className="text-center text-green-700 dark:text-green-400 font-medium">✓ Correct!</p>
+                <p className="text-center text-good font-medium">✓ Correct!</p>
               ) : (
-                <p className="text-center text-red-600 dark:text-red-400">
-                  ✗ The answer was <span className="font-semibold text-zinc-800 dark:text-zinc-200">{target}</span>
+                <p className="text-center text-bad">
+                  ✗ The answer was <span className="font-semibold text-ink">{target}</span>
                 </p>
               )}
               <button
                 onClick={advance}
-                className="w-full py-3 rounded-xl border border-black/20 dark:border-white/20 font-medium hover:border-black/40 dark:hover:border-white/40 transition-colors"
+                className="w-full py-3 rounded-xl border border-line-strong font-medium hover:border-ink transition-colors"
               >
                 {index + 1 >= queue.length ? 'See Results' : 'Next →'}
               </button>
-              <p className="text-xs text-center text-zinc-600">or press Enter</p>
+              <p className="text-xs text-center text-muted">or press Enter</p>
             </div>
           )}
         </div>

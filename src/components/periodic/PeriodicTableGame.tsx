@@ -25,9 +25,9 @@ function getCellBg(
   clickResult: 'correct' | 'wrong' | null,
   target: ChemElement,
 ): string {
-  if (found.has(el.n)) return '#15803d';
-  if (clickResult === 'wrong' && el.n === target.n) return '#dc2626';
-  if (missed.has(el.n)) return '#3f0a0a';
+  if (found.has(el.n)) return 'var(--good)';
+  if (clickResult === 'wrong' && el.n === target.n) return 'var(--bad)';
+  if (missed.has(el.n)) return 'var(--map-missed)';
   return CATEGORY_COLORS[el.cat];
 }
 
@@ -38,9 +38,9 @@ function getCellBorder(
   clickResult: 'correct' | 'wrong' | null,
   target: ChemElement,
 ): string {
-  if (found.has(el.n)) return '#16a34a';
-  if (clickResult === 'wrong' && el.n === target.n) return '#ef4444';
-  if (missed.has(el.n)) return '#7f1d1d';
+  if (found.has(el.n)) return 'var(--good)';
+  if (clickResult === 'wrong' && el.n === target.n) return 'var(--bad)';
+  if (missed.has(el.n)) return 'var(--map-missed)';
   return 'rgba(255,255,255,0.08)';
 }
 
@@ -50,8 +50,8 @@ function StudyTable() {
     <div className="overflow-x-auto pb-1">
       <div style={GRID_STYLE}>
         <div style={{ gridRow: 8, gridColumn: '1 / 19' }} />
-        <div style={{ gridRow: 9, gridColumn: '1 / 4', height: CELL_SIZE }} className="flex items-center justify-end pr-1 text-[9px] text-zinc-600 leading-tight">57–71</div>
-        <div style={{ gridRow: 10, gridColumn: '1 / 4', height: CELL_SIZE }} className="flex items-center justify-end pr-1 text-[9px] text-zinc-600 leading-tight">89–103</div>
+        <div style={{ gridRow: 9, gridColumn: '1 / 4', height: CELL_SIZE }} className="flex items-center justify-end pr-1 text-[9px] text-muted leading-tight">57–71</div>
+        <div style={{ gridRow: 10, gridColumn: '1 / 4', height: CELL_SIZE }} className="flex items-center justify-end pr-1 text-[9px] text-muted leading-tight">89–103</div>
         {ELEMENTS.map((el) => (
           <div
             key={el.n}
@@ -81,7 +81,7 @@ function Legend() {
       {(Object.entries(CATEGORY_LABELS) as [ElementCategory, string][]).map(([cat, label]) => (
         <div key={cat} className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-sm flex-shrink-0" style={{ backgroundColor: CATEGORY_COLORS[cat] }} />
-          <span className="text-[10px] text-zinc-500">{label}</span>
+          <span className="text-[10px] text-muted">{label}</span>
         </div>
       ))}
     </div>
@@ -159,24 +159,24 @@ export default function PeriodicTableGame() {
     return (
       <div className="flex flex-col gap-6">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Periodic Table</h2>
-          <p className="text-sm text-zinc-500 mt-1">
+          <h2 className="text-2xl font-black tracking-tight">Periodic Table</h2>
+          <p className="text-sm text-muted mt-1">
             Find all 118 elements on a blank table — no labels, no atomic numbers
           </p>
         </div>
 
         <button
           onClick={() => { setStudyOpen(false); setStarted(true); }}
-          className="self-start px-6 py-3 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-500 transition-colors"
+          className="self-start px-6 py-3 rounded-xl bg-ink text-paper font-semibold hover:opacity-85 transition-colors"
         >
           Play
         </button>
 
         {/* Study table toggle */}
-        <div className="border-t border-black/10 dark:border-white/10 pt-5 flex flex-col gap-4">
+        <div className="border-t border-line pt-5 flex flex-col gap-4">
           <button
             onClick={() => setStudyOpen((o) => !o)}
-            className="flex items-center gap-2 text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors self-start"
+            className="flex items-center gap-2 text-sm font-medium text-muted hover:text-ink transition-colors self-start"
           >
             <span className={`transition-transform duration-200 ${studyOpen ? 'rotate-90' : ''}`}>▶</span>
             {studyOpen ? 'Hide study table' : 'Study the periodic table first'}
@@ -200,19 +200,19 @@ export default function PeriodicTableGame() {
     return (
       <div className="flex flex-col gap-6 py-4">
         <div className="flex flex-col items-center text-center gap-2">
-          <div className="text-7xl font-bold tracking-tight">{pct}%</div>
+          <div className="text-7xl font-black tracking-tight">{pct}%</div>
           <p className="text-xl font-semibold">{score} / {ELEMENTS.length} correct</p>
-          <p className="text-zinc-600 dark:text-zinc-400">{message}</p>
+          <p className="text-muted">{message}</p>
         </div>
 
         {missedEls.length > 0 && (
-          <div className="rounded-xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 p-4">
-            <p className="text-sm font-medium text-zinc-600 dark:text-zinc-400 mb-3">Missed ({missedEls.length})</p>
+          <div className="rounded-xl border border-line bg-soft p-4">
+            <p className="text-sm font-medium text-muted mb-3">Missed ({missedEls.length})</p>
             <div className="flex flex-wrap gap-2">
               {missedEls.map((e) => (
                 <span
                   key={e.n}
-                  className="text-xs px-2 py-1 rounded bg-black/10 dark:bg-white/10 text-zinc-700 dark:text-zinc-300"
+                  className="text-xs px-2 py-1 rounded bg-soft text-ink"
                 >
                   {e.sym} — {e.name}
                 </span>
@@ -224,20 +224,20 @@ export default function PeriodicTableGame() {
         <div className="flex gap-3 justify-center">
           <button
             onClick={restart}
-            className="px-5 py-2.5 rounded-lg border border-black/20 dark:border-white/20 font-medium hover:border-black/40 dark:hover:border-white/40 transition-colors"
+            className="px-5 py-2.5 rounded-xl border border-line-strong font-medium hover:border-ink transition-colors"
           >
             Play Again
           </button>
-          <Link href="/" className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-500 transition-colors">
-            Home
+          <Link href="/practice" className="px-5 py-2.5 rounded-xl bg-ink text-paper font-medium hover:opacity-85 transition-colors">
+            More games
           </Link>
         </div>
 
         {/* Study table on done screen */}
-        <div className="border-t border-black/10 dark:border-white/10 pt-5 flex flex-col gap-4">
+        <div className="border-t border-line pt-5 flex flex-col gap-4">
           <button
             onClick={() => setStudyOpen((o) => !o)}
-            className="flex items-center gap-2 text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors self-start"
+            className="flex items-center gap-2 text-sm font-medium text-muted hover:text-ink transition-colors self-start"
           >
             <span className={`transition-transform duration-200 ${studyOpen ? 'rotate-90' : ''}`}>▶</span>
             {studyOpen ? 'Hide study table' : 'Review the full periodic table'}
@@ -259,26 +259,26 @@ export default function PeriodicTableGame() {
   return (
     <div className="flex flex-col gap-4">
       {/* Header */}
-      <div className="flex items-center justify-between text-sm text-zinc-600 dark:text-zinc-400">
+      <div className="flex items-center justify-between text-sm text-muted">
         <div className="flex items-center gap-2">
           <span>{index + 1} / {queue.length}</span>
         </div>
         <span>{score} correct</span>
       </div>
-      <div className="h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
-        <div className="h-full bg-indigo-500 rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
+      <div className="h-1.5 rounded-full bg-soft overflow-hidden">
+        <div className="h-full bg-ink rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
       </div>
 
       {/* Prompt */}
-      <div className="rounded-xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 px-6 py-4 text-center">
-        <p className="text-xs text-zinc-500 uppercase tracking-widest mb-1">Find the element</p>
+      <div className="rounded-xl border border-line bg-soft px-6 py-4 text-center">
+        <p className="text-xs text-muted mb-1">Find the element</p>
         <p className="text-2xl font-bold">{target.name}</p>
         <p className="text-sm mt-1" style={{ color: CATEGORY_COLORS[target.cat] }}>
           {CATEGORY_LABELS[target.cat]}
         </p>
         <p className="h-5 mt-2 text-sm font-medium">
-          {clickResult === 'correct' && <span className="text-green-700 dark:text-green-400">✓ Correct!</span>}
-          {clickResult === 'wrong' && <span className="text-red-600 dark:text-red-400">✗ Wrong — it&apos;s shown in red</span>}
+          {clickResult === 'correct' && <span className="text-good">✓ Correct!</span>}
+          {clickResult === 'wrong' && <span className="text-bad">✗ Wrong — it&apos;s shown in red</span>}
         </p>
       </div>
 
@@ -286,8 +286,8 @@ export default function PeriodicTableGame() {
       <div className="overflow-x-auto pb-1">
         <div style={GRID_STYLE}>
           <div style={{ gridRow: 8, gridColumn: '1 / 19' }} />
-          <div style={{ gridRow: 9, gridColumn: '1 / 4', height: CELL_SIZE }} className="flex items-center justify-end pr-1 text-[9px] text-zinc-600 leading-tight">57–71</div>
-          <div style={{ gridRow: 10, gridColumn: '1 / 4', height: CELL_SIZE }} className="flex items-center justify-end pr-1 text-[9px] text-zinc-600 leading-tight">89–103</div>
+          <div style={{ gridRow: 9, gridColumn: '1 / 4', height: CELL_SIZE }} className="flex items-center justify-end pr-1 text-[9px] text-muted leading-tight">57–71</div>
+          <div style={{ gridRow: 10, gridColumn: '1 / 4', height: CELL_SIZE }} className="flex items-center justify-end pr-1 text-[9px] text-muted leading-tight">89–103</div>
 
           {ELEMENTS.map((el) => {
             const bg = getCellBg(el, found, missed, clickResult, target);
