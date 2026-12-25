@@ -7,9 +7,12 @@ import { Check, X } from 'lucide-react';
 import CountryMap from '@/components/map/CountryMap';
 import FriendsToday from '@/components/daily/FriendsToday';
 import PlayerActionSheet, { type PlayerTarget } from '@/components/ui/PlayerActionSheet';
-import Ring, { marksToSlices } from '@/components/ui/Ring';
+import Finale from '@/components/daily/Finale';
+import Ring, { type RingSlice } from '@/components/ui/Ring';
 import SignInButton from '@/components/ui/SignInButton';
 import { shuffleArray } from '@/lib/questions';
+import { quizPoints, quizSlices, type DailyQuiz } from '@/lib/daily';
+import { judge, rarerAnswers, type FinaleAnswer } from '@/lib/finale';
 import { monthDay, nextQuizTime } from '@/lib/days';
 import { loadOrStartDailyProgress, peekDailyProgress, saveDailyProgress, type DailyProgress } from '@/lib/dailyProgress';
 import { useAuth } from '@/context/AuthContext';
@@ -23,7 +26,7 @@ import {
 } from '@/lib/db';
 
 type GameQuestion = Question & { shuffledOptions: string[] };
-type Phase = 'checking' | 'playing' | 'done' | 'already-played';
+type Phase = 'checking' | 'playing' | 'finale' | 'done' | 'already-played';
 
 function formatTime(seconds: number | null) {
   if (seconds === null) return null;
@@ -36,21 +39,23 @@ type Marks = (boolean | undefined)[];
 
 function headline(pct: number) {
   if (pct === 100) return 'Perfect score!';
-  if (pct >= 80) return 'That’s a strong one';
-  if (pct >= 50) return 'Solid effort';
+  if (pct >= 65) return 'That’s a strong one';
+  if (pct >= 40) return 'Solid effort';
   return 'Tough one today';
 }
 
 const solidButton = 'inline-flex min-h-14 items-center justify-center rounded-[18px] bg-on-day px-5 text-lg font-extrabold text-white';
 const outlineButton = 'inline-flex min-h-14 items-center justify-center rounded-[18px] border-[2.5px] border-on-day px-5 text-lg font-extrabold';
 
-function ShareButton({ dateStr, pct, marks, streak }: { dateStr: string; pct: number; marks: Marks; streak: number }) {
+function ShareButton({ dateStr, pct, marks, finalePoints, streak }: {
+  dateStr: string; pct: number; marks: Marks; finalePoints: number | null; streak: number;
+}) {
   const [copied, setCopied] = useState(false);
 
   async function share() {
     const text = [
       `Quizio, ${monthDay(dateStr)}`,
-      `${pct}/100${marks.length ? `  ${marks.map((m) => (m ? '●' : '○')).join('')}` : ''}`,
+      `${pct}/100${marks.length ? `  ${marks.map((m) => (m ? '●' : '○')).join('')}` : ''}${finalePoints !== null ? `  finale +${finalePoints}` : ''}`,
       ...(streak > 1 ? [`${streak} days in a row`] : []),
       window.location.origin,
     ].join('\n');
@@ -79,6 +84,8 @@ function ResultsView({
   pct,
   timeTaken,
   marks,
+  slices,
+  finale,
   streakInfo,
   leaderboard,
   boardLoading,
@@ -94,6 +101,9 @@ function ResultsView({
   pct: number;
   timeTaken: number | null;
   marks: Marks;
+  slices: RingSlice[] | null;
+  /** Null on days without a finale. */
+  finale: { answer: string | null; points: number; rarer: FinaleAnswer[] } | null;
   streakInfo: StreakInfo | null;
   leaderboard: DailyLeaderboardEntry[];
   boardLoading: boolean;
@@ -118,7 +128,7 @@ function ResultsView({
           </p>
           <Ring
             tail
-            slices={marks.length ? marksToSlices(marks, total) : [{ weight: 1, won: pct / 100 }]}
+            slices={slices ?? [{ weight: 1, won: pct / 100 }]}
             label={`You scored ${pct} out of 100`}
             className="my-5 w-56"
           >
@@ -140,7 +150,7 @@ function ResultsView({
               <Link href="/daily" className={solidButton}>Back to today</Link>
             ) : (
               <>
-                <ShareButton dateStr={dateStr} pct={pct} marks={marks} streak={streak} />
+                <ShareButton dateStr={dateStr} pct={pct} marks={marks} finalePoints={finale?.points ?? null} streak={streak} />
                 {isGuest
                   ? <SignInButton className={outlineButton} />
                   : <Link href="/friends" className={outlineButton}>See the week</Link>}
@@ -152,7 +162,22 @@ function ResultsView({
 
       <div className="mx-auto flex max-w-2xl flex-col gap-10 px-5 py-8">
         {!isArchive && !isGuest && (
-          <FriendsToday dateStr={dateStr} title="How your friends did" mine={{ pct, timeTaken }} />
+          <FriendsToday dateStr={dateStr} title="How your friends did" mine={{ pct, timeTaken, finale: finale?.answer }} />
+        )}
+
+        {finale && (
+          <section>
+            <h2 className="text-2xl font-extrabold">Your finale</h2>
+            <p className="mt-2 flex items-baseline justify-between gap-3">
+              <span className="text-lg font-bold">{finale.answer ?? 'Out of time'}</span>
+              <span className="text-2xl font-black tabular-nums">+{finale.points}</span>
+            </p>
+            {finale.rarer.length > 0 && (
+              <p className="mt-1 text-muted">
+                {finale.answer ? 'Rarer' : 'You could have said'}: {finale.rarer.map((a) => `${a.name} (+${a.points})`).join(' or ')}.
+              </p>
+            )}
+          </section>
         )}
 
         {wrongAnswers.length > 0 && (
@@ -226,16 +251,17 @@ function ResultsView({
 }
 
 export default function DailyGame({
-  questions,
+  quiz,
   dateStr,
   isArchive = false,
   onComplete,
 }: {
-  questions: Question[];
+  quiz: DailyQuiz;
   dateStr: string;
   isArchive?: boolean;
   onComplete?: () => void;
 }) {
+  const { questions } = quiz;
   const { user, username, usernameLoading, loading: authLoading } = useAuth();
   const scoreSaved = useRef(false);
   const startTime = useRef<number | null>(null);
@@ -253,6 +279,9 @@ export default function DailyGame({
   const [wrongAnswers, setWrongAnswers] = useState<{ q: Question; selected: string }[]>([]);
   const [fading, setFading] = useState(false);
   const [score, setScore] = useState(0);
+  const [finaleStart, setFinaleStart] = useState<number | null>(null);
+  // Null until the finale is over. A missing answer means time ran out.
+  const [finaleResult, setFinaleResult] = useState<{ answer: string | null; points: number } | null>(null);
   const [phase, setPhase] = useState<Phase>('checking');
 
   const [existingScore, setExistingScore] = useState<DailyLeaderboardEntry | null>(null);
@@ -260,6 +289,12 @@ export default function DailyGame({
   const [leaderboard, setLeaderboard] = useState<DailyLeaderboardEntry[]>([]);
   const [boardLoading, setBoardLoading] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+
+  const result = {
+    score: score + (finaleResult?.points ? 1 : 0),
+    total: round.length + (quiz.finale ? 1 : 0),
+    pct: Math.round(quizPoints(quiz, answers, finaleResult?.points ?? null)),
+  };
 
   useEffect(() => {
     if (authLoading) return;
@@ -283,7 +318,11 @@ export default function DailyGame({
       setIndex(Math.min(saved.selections.length, questions.length - 1));
       setSelected(null);
       setFading(false);
-      setPhase(saved.selections.length >= questions.length ? 'done' : 'playing');
+      setFinaleStart(saved.finale?.startedAt ?? null);
+      setFinaleResult(quiz.finale && saved.finishedAt
+        ? { answer: saved.finale?.answer ?? null, points: saved.finale?.points ?? 0 }
+        : null);
+      setPhase(saved.finishedAt ? 'done' : saved.selections.length >= questions.length ? 'finale' : 'playing');
     }
 
     if (!user) { resume(); return; }
@@ -295,11 +334,19 @@ export default function DailyGame({
         checkedFor.current = user.uid;
         if (existing) {
           setExistingScore(existing);
+          if (quiz.finale) {
+            const said = existing.finale ? judge(quiz.finale, existing.finale) : null;
+            setFinaleResult({
+              answer: existing.finale ?? null,
+              points: said?.kind === 'right' ? said.answer.points : 0,
+            });
+          }
           // This browser may still have the answers, for the ring and the review.
           const saved = peekDailyProgress(dateStr, user.uid, questions);
           if (saved?.selections.length === questions.length) {
             const results = saved.selections.map((s, i) => s === questions[i].answer);
-            if (results.filter(Boolean).length === existing.score) {
+            const finaleRight = saved.finale?.points ? 1 : 0;
+            if (saved.finishedAt && results.filter(Boolean).length + finaleRight === existing.score) {
               setAnswers(results);
               setWrongAnswers(saved.selections
                 .map((s, i) => ({ q: questions[i], selected: s }))
@@ -320,7 +367,7 @@ export default function DailyGame({
         resume();
       });
     return () => { cancelled = true; };
-  }, [authLoading, user, dateStr, isArchive, questions]);
+  }, [authLoading, user, dateStr, isArchive, questions, quiz.finale]);
 
   useEffect(() => {
     if (phase === 'playing' && startTime.current === null) {
@@ -354,11 +401,15 @@ export default function DailyGame({
     if (!user || usernameLoading || !username || checkedFor.current !== user.uid) return;
     scoreSaved.current = true;
 
-    const pct = Math.round((score / round.length) * 100);
     const finishedAt = progress.current?.finishedAt ?? Date.now();
     const timeTaken = startTime.current ? Math.round((finishedAt - startTime.current) / 1000) : 0;
     setBoardLoading(true);
-    saveDailyResult(user.uid, dateStr, { score, total: round.length, pct, timeTaken }, username)
+    saveDailyResult(
+      user.uid,
+      dateStr,
+      { ...result, timeTaken, ...(quiz.finale ? { finale: finaleResult?.answer ?? null } : {}) },
+      username,
+    )
       .then((streak) => {
         setStreakInfo(streak);
         return getDailyLeaderboard(dateStr);
@@ -366,7 +417,7 @@ export default function DailyGame({
       .then(setLeaderboard)
       .catch((err) => setSaveError(err?.message ?? 'Failed to save'))
       .finally(() => setBoardLoading(false));
-  }, [phase, user, username, usernameLoading, score, round.length, dateStr, isArchive]);
+  }, [phase, user, username, usernameLoading, score, answers, finaleResult, quiz, dateStr, isArchive]);
 
   const advance = useCallback(() => {
     if (fading) return;
@@ -376,7 +427,7 @@ export default function DailyGame({
       setAnswers((prev) => [...prev, correct]);
       if (!correct && selected) setWrongAnswers((prev) => [...prev, { q: round[index], selected }]);
       if (index + 1 >= round.length) {
-        setPhase('done');
+        setPhase(quiz.finale ? 'finale' : 'done');
         window.scrollTo({ top: 0, behavior: 'instant' });
       } else {
         setIndex((i) => i + 1);
@@ -385,7 +436,7 @@ export default function DailyGame({
         window.scrollTo({ top: 0, behavior: 'instant' });
       }
     }, 150);
-  }, [fading, index, round.length, selected, round]);
+  }, [fading, index, round.length, selected, round, quiz.finale]);
 
   const handleSelect = useCallback(
     (option: string) => {
@@ -398,7 +449,7 @@ export default function DailyGame({
         progress.current = {
           ...progress.current,
           selections,
-          finishedAt: selections.length >= round.length ? Date.now() : null,
+          finishedAt: selections.length >= round.length && !quiz.finale ? Date.now() : null,
         };
         saveDailyProgress(dateStr, user?.uid, progress.current);
         if (progress.current.finishedAt) {
@@ -406,8 +457,26 @@ export default function DailyGame({
         }
       }
     },
-    [selected, round, index, dateStr, user],
+    [selected, round, index, dateStr, user, quiz.finale],
   );
+
+  const startFinale = useCallback(() => {
+    const startedAt = Date.now();
+    setFinaleStart(startedAt);
+    if (!progress.current) return;
+    progress.current = { ...progress.current, finale: { startedAt, answer: null, points: null } };
+    saveDailyProgress(dateStr, user?.uid, progress.current);
+  }, [dateStr, user]);
+
+  const finishFinale = useCallback((answer: FinaleAnswer | null) => {
+    const said = { answer: answer?.name ?? null, points: answer?.points ?? 0 };
+    setFinaleResult(said);
+    if (!progress.current?.finale) return;
+    const finishedAt = Date.now();
+    progress.current = { ...progress.current, finishedAt, finale: { ...progress.current.finale, ...said } };
+    saveDailyProgress(dateStr, user?.uid, progress.current);
+    setElapsed(Math.round((finishedAt - progress.current.startedAt) / 1000));
+  }, [dateStr, user]);
 
   if (phase === 'checking') {
     return <div className="h-80 rounded-b-[36px] bg-day" aria-busy="true" />;
@@ -418,9 +487,7 @@ export default function DailyGame({
       phase === 'already-played' && existingScore
         ? existingScore
         : {
-            score,
-            total: round.length,
-            pct: Math.round((score / round.length) * 100),
+            ...result,
             timeTaken: isArchive ? null : elapsed,
           };
 
@@ -431,6 +498,10 @@ export default function DailyGame({
         pct={display.pct}
         timeTaken={display.timeTaken}
         marks={answers}
+        slices={answers.length ? quizSlices(quiz, answers, finaleResult?.points ?? null) : null}
+        finale={quiz.finale && finaleResult
+          ? { ...finaleResult, rarer: rarerAnswers(quiz.finale, finaleResult.points) }
+          : null}
         streakInfo={streakInfo}
         leaderboard={leaderboard}
         boardLoading={boardLoading}
@@ -440,6 +511,23 @@ export default function DailyGame({
         isGuest={!user}
         saveError={saveError}
         wrongAnswers={wrongAnswers}
+      />
+    );
+  }
+
+  if (phase === 'finale' && quiz.finale) {
+    return (
+      <Finale
+        prompt={quiz.finale}
+        startedAt={finaleStart}
+        slices={quizSlices(quiz, answers, finaleResult?.points ?? null)}
+        onStart={startFinale}
+        onFinish={finishFinale}
+        onContinue={() => {
+          setPhase('done');
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        }}
+        continueLabel="See how you did"
       />
     );
   }
@@ -458,13 +546,14 @@ export default function DailyGame({
               {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')}
             </span>
             <Ring
-              slices={marksToSlices(marks, round.length)}
+              slices={quizSlices(quiz, marks, null)}
               label={`Question ${index + 1} of ${round.length}`}
               className="w-16"
             >
               <span className="text-xl font-black">{index + 1}</span>
             </Ring>
           </div>
+          {quiz.finale && <p className="mt-2 font-bold">For {quiz.worth[index]} points</p>}
           <h1 className="my-auto pt-3 text-[1.9rem] font-extrabold leading-[1.1] tracking-tight text-balance sm:text-4xl">
             {current.question}
           </h1>
@@ -508,7 +597,7 @@ export default function DailyGame({
               onClick={advance}
               className="min-h-[60px] scroll-mb-5 rounded-[20px] bg-ink text-xl font-extrabold text-paper"
             >
-              {index + 1 >= round.length ? 'See your result' : 'Next question'}
+              {index + 1 < round.length ? 'Next question' : quiz.finale ? 'On to the finale' : 'See your result'}
             </button>
           </div>
         )}

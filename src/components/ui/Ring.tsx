@@ -64,13 +64,6 @@ export default function Ring({
   );
 }
 
-export function marksToSlices(marks: (boolean | undefined)[], count: number): RingSlice[] {
-  return Array.from({ length: count }, (_, i) => ({
-    weight: 1,
-    won: marks[i] === undefined ? null : marks[i] ? 1 : 0,
-  }));
-}
-
 export function Logo() {
   return (
     <span className="flex items-center gap-1.5 text-2xl font-black tracking-tight">

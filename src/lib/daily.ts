@@ -1,4 +1,6 @@
 import { type Question } from '@/lib/questions';
+import { finaleForDay, FINALE_MAX, type FinalePrompt } from '@/lib/finale';
+import { DAILY_LEVELS } from '@/data/dailyLevels';
 import { dailyQuestions, DAILY_EPOCH } from '@/data/dailyQuestions';
 
 const DAY_MS = 86400000;
@@ -11,6 +13,19 @@ const DAYS_PER_BLOCK = 15;
 const BLOCK_SIZE = DAYS_PER_BLOCK * QUESTIONS_PER_DAY;
 // The first mixed block starts at the questions that were used longest ago.
 const MIXED_OFFSET = 220;
+
+// From this date on, a quiz is four questions, easy to hard, and a finale.
+const FINALE_START = '2026-12-28';
+const FINALE_WORTH = [5, 10, 15, 20];
+
+export type DailyQuiz = {
+  questions: Question[];
+  /** Points for each question. */
+  worth: number[];
+  finale: FinalePrompt | null;
+};
+
+const questionsById = new Map(dailyQuestions.map((q) => [q.id, q]));
 
 export function getTodayUTC(): string {
   return new Date().toISOString().slice(0, 10);
@@ -60,13 +75,45 @@ function getMixedQuestions(mixedDay: number): Question[] {
   return seededShuffle(picks, 1_000_000 + mixedDay);
 }
 
-export function getDailyQuestions(dateStr: string): Question[] {
+function tenQuestions(dateStr: string): Question[] {
   const mixedDay = daysBetween(MIXED_START, dateStr);
   if (mixedDay >= 0) return getMixedQuestions(mixedDay);
 
   const totalSlots = Math.floor(dailyQuestions.length / QUESTIONS_PER_DAY);
   const slot = mod(daysBetween(DAILY_EPOCH, dateStr), totalSlots);
   return dailyQuestions.slice(slot * QUESTIONS_PER_DAY, (slot + 1) * QUESTIONS_PER_DAY);
+}
+
+export function getDailyQuiz(dateStr: string): DailyQuiz {
+  const day = daysBetween(FINALE_START, dateStr);
+  if (day < 0) {
+    const questions = tenQuestions(dateStr);
+    return { questions, worth: questions.map(() => 100 / questions.length), finale: null };
+  }
+  return {
+    questions: DAILY_LEVELS.map((level) => questionsById.get(level[day % level.length])!),
+    worth: FINALE_WORTH,
+    finale: finaleForDay(day),
+  };
+}
+
+/** A quiz's score out of 100. */
+export function quizPoints(quiz: DailyQuiz, marks: (boolean | undefined)[], finalePoints: number | null): number {
+  return quiz.worth.reduce((sum, points, i) => sum + (marks[i] ? points : 0), finalePoints ?? 0);
+}
+
+/** How the ring shows a quiz: each part is as wide as the points it's worth. */
+export function quizSlices(
+  quiz: DailyQuiz,
+  marks: (boolean | undefined)[],
+  finalePoints: number | null,
+): { weight: number; won: number | null }[] {
+  const slices = quiz.worth.map((weight, i) => ({
+    weight,
+    won: marks[i] === undefined ? null : marks[i] ? 1 : 0,
+  }));
+  if (!quiz.finale) return slices;
+  return [...slices, { weight: FINALE_MAX, won: finalePoints === null ? null : finalePoints / FINALE_MAX }];
 }
 
 export function isValidPastDate(dateStr: string): boolean {
@@ -78,6 +125,6 @@ export function isValidPastDate(dateStr: string): boolean {
 
 /** True when an archived quiz has the same questions as today's challenge. */
 export function matchesTodaysQuiz(dateStr: string): boolean {
-  const todayIds = new Set(getDailyQuestions(getTodayUTC()).map((q) => q.id));
-  return getDailyQuestions(dateStr).every((q) => todayIds.has(q.id));
+  const todayIds = new Set(getDailyQuiz(getTodayUTC()).questions.map((q) => q.id));
+  return getDailyQuiz(dateStr).questions.every((q) => todayIds.has(q.id));
 }

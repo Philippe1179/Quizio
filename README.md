@@ -6,7 +6,7 @@ A daily trivia quiz to play with friends, plus practice games.
 
 ## Features
 
-- **Today**: 10 questions a day, the same for everyone. One try, a streak, and a result you can share.
+- **Today**: Four questions and a finale where the rarest right answer scores the most. The same for everyone, one try, a streak, and a result you can share.
 - **Friends**: Compare daily scores across the week. Invite people with a link.
 - **Practice**: Countries, history, science, sports and pop culture, as multiple choice, typed answers, blitz, flashcards or survival. Also US states, world map, flags, periodic table and US presidents.
 - **You**: Streak, the last four weeks, best practice scores and recent games.

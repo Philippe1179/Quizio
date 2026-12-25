@@ -7,7 +7,7 @@ import SignInButton from '@/components/ui/SignInButton';
 import { useAuth } from '@/context/AuthContext';
 import { getFriendDailyScores, getFriends, type FriendEntry } from '@/lib/db';
 
-type Row = { uid: string; name: string; pct: number | null; timeTaken: number | null };
+type Row = { uid: string; name: string; pct: number | null; timeTaken: number | null; finale?: string | null };
 
 /** Who has played today. Scores stay hidden until the player has their own. */
 export default function FriendsToday({
@@ -18,7 +18,7 @@ export default function FriendsToday({
   dateStr: string;
   title: string;
   /** The player's own result, or null if they haven't played yet. */
-  mine: { pct: number; timeTaken: number | null } | null;
+  mine: { pct: number; timeTaken: number | null; finale?: string | null } | null;
 }) {
   const { user, loading, username } = useAuth();
   const [data, setData] = useState<{ uid: string; friends: FriendEntry[]; rows: Row[] } | null>(null);
@@ -41,6 +41,7 @@ export default function FriendsToday({
             name: f.username ?? 'Unknown',
             pct: byUid.get(f.uid)?.pct ?? null,
             timeTaken: byUid.get(f.uid)?.timeTaken ?? null,
+            finale: byUid.get(f.uid)?.finale,
           })),
         });
       })
@@ -62,7 +63,7 @@ export default function FriendsToday({
 
   const current = data?.uid === user.uid ? data : null;
   const rows: Row[] = current ? [...current.rows] : [];
-  if (mine) rows.push({ uid: user.uid, name: username ?? 'You', pct: mine.pct, timeTaken: mine.timeTaken });
+  if (mine) rows.push({ uid: user.uid, name: username ?? 'You', ...mine });
   rows.sort((a, b) => {
     if ((a.pct === null) !== (b.pct === null)) return a.pct === null ? 1 : -1;
     if (!mine) return a.name.localeCompare(b.name);
@@ -97,8 +98,11 @@ export default function FriendsToday({
               >
                 <span className="text-base font-extrabold">{row.name.charAt(0).toUpperCase()}</span>
               </Ring>
-              <span className="min-w-0 flex-1 truncate text-lg font-bold">
-                {row.name}{row.uid === user.uid && <span className="font-medium text-muted"> (you)</span>}
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-lg font-bold leading-snug">
+                  {row.name}{row.uid === user.uid && <span className="font-medium text-muted"> (you)</span>}
+                </span>
+                {mine && row.finale && <span className="block truncate text-muted">Said {row.finale}</span>}
               </span>
               {row.pct === null ? (
                 <span className="text-muted">Not yet</span>
