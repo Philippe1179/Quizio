@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
-import { shuffleArray, isCorrectAnswer, type Question } from '@/lib/questions';
+import { shuffleArray, type Question } from '@/lib/questions';
 import CountryMap from '@/components/map/CountryMap';
 import { saveSurvivalScore, getSurvivalLeaderboard, type SurvivalEntry } from '@/lib/db';
 import { doc, getDoc } from 'firebase/firestore';
@@ -60,7 +60,7 @@ export default function SurvivalGame({
 
   function handleAnswer(option: string) {
     if (phase !== 'playing') return;
-    const correct = isCorrectAnswer(option, current);
+    const correct = option === current.answer;
     setSelected(option);
     if (correct) {
       setStreak((s) => s + 1);
@@ -74,7 +74,7 @@ export default function SurvivalGame({
     if (!selected || fading) return;
     setFading(true);
     setTimeout(() => {
-      if (isCorrectAnswer(selected, current)) {
+      if (selected === current.answer) {
         if (index + 1 >= shuffled.length) {
           setPhase('survived');
         } else {
@@ -145,7 +145,7 @@ export default function SurvivalGame({
             {current.options.map((option) => {
               let cls = 'border-black/10 dark:border-white/10 hover:border-black/30 dark:hover:border-white/30';
               if (phase === 'answered') {
-                if (isCorrectAnswer(option, current)) {
+                if (option === current.answer) {
                   cls = 'border-green-500 bg-green-500/10 text-green-600 dark:text-green-300';
                 } else if (option === selected) {
                   cls = 'border-red-500 bg-red-500/10 text-red-600 dark:text-red-300';
@@ -182,20 +182,20 @@ export default function SurvivalGame({
       {phase === 'answered' && (
         <div
           className={`fixed bottom-0 left-0 right-0 z-50 border-t px-4 py-3 flex items-center justify-between gap-4 animate-fade-in ${
-            selected && isCorrectAnswer(selected, current)
+            selected === current.answer
               ? 'border-green-500/30 bg-green-100/95 dark:bg-green-950/90'
               : 'border-red-500/30 bg-red-100/95 dark:bg-red-950/90'
           }`}
           style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
         >
-          <p className={`font-semibold text-sm ${selected && isCorrectAnswer(selected, current) ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
-            {selected && isCorrectAnswer(selected, current) ? 'Correct!' : `Answer: ${current.answer}`}
+          <p className={`font-semibold text-sm ${selected === current.answer ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+            {selected === current.answer ? 'Correct!' : `Answer: ${current.answer}`}
           </p>
           <button
             onClick={handleNext}
             className="px-5 py-2.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-500 active:bg-indigo-700 font-medium transition-colors text-sm shrink-0"
           >
-            {selected && isCorrectAnswer(selected, current) ? 'Next Question' : 'See Results'}
+            {selected === current.answer ? 'Next Question' : 'See Results'}
           </button>
         </div>
       )}

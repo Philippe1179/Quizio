@@ -43,11 +43,11 @@ export default function TypingGame() {
     : elapsed / 1000;
   const wpm =
     startTime && elapsedSeconds > 0
-      ? Math.round((typedRef.current.length / 5) / (elapsedSeconds / 60))
+      ? Math.round((typed.length / 5) / (elapsedSeconds / 60))
       : 0;
-  const totalKeypresses = typedRef.current.length + errorCount;
+  const totalKeypresses = typed.length + errorCount;
   const accuracy =
-    totalKeypresses > 0 ? Math.round((typedRef.current.length / totalKeypresses) * 100) : 100;
+    totalKeypresses > 0 ? Math.round((typed.length / totalKeypresses) * 100) : 100;
 
   useEffect(() => {
     if (!startTime || done) return;
@@ -103,14 +103,18 @@ export default function TypingGame() {
       return;
     }
 
-    if (e.key.length !== 1) return;
+    const shortcut = (e.ctrlKey || e.metaKey) && !e.getModifierState('AltGraph');
+    if (e.key.length !== 1 || shortcut) return;
     e.preventDefault();
+    typeChar(e.key);
+  }
 
-    if (!startTime) setStartTime(Date.now());
+  function typeChar(char: string) {
+    if (typedRef.current.length >= passage.text.length) return;
+    if (!startTime) setStartTime((t) => t ?? Date.now());
 
-    const expected = passage.text[typedRef.current.length];
-    if (e.key === expected) {
-      typedRef.current = typedRef.current + e.key;
+    if (char === passage.text[typedRef.current.length]) {
+      typedRef.current += char;
       setTyped(typedRef.current);
       if (typedRef.current.length === passage.text.length) {
         setEndTime(Date.now());
@@ -119,6 +123,28 @@ export default function TypingGame() {
       setErrorCount((c) => c + 1);
       setErrorFlash(true);
       setTimeout(() => setErrorFlash(false), 150);
+    }
+  }
+
+  // Phone keyboards often don't report which key was pressed, so read what
+  // changed in the input instead. Physical keys are handled in handleKeyDown.
+  function handleInput(e: React.ChangeEvent<HTMLInputElement>) {
+    if (done) return;
+    const value = e.target.value
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201c\u201d]/g, '"')
+      .replace(/\u00a0/g, ' ');
+    const current = typedRef.current;
+    let shared = 0;
+    while (shared < value.length && value[shared] === current[shared]) shared++;
+    if (shared < current.length) {
+      typedRef.current = current.slice(0, shared);
+      setTyped(typedRef.current);
+    }
+    for (const char of value.slice(shared)) {
+      const before = typedRef.current.length;
+      typeChar(char);
+      if (typedRef.current.length === before) break; // stop at the first mistake
     }
   }
 
@@ -253,7 +279,13 @@ export default function TypingGame() {
           <p className="text-xs text-zinc-600 mt-4 text-center">Click to start typing</p>
         )}
         {(focused || startTime) && (
-          <p className="text-xs text-zinc-700 mt-4 text-right">Esc for new passage</p>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); reset(); }}
+            className="block ml-auto text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 mt-4 transition-colors"
+          >
+            New passage (Esc)
+          </button>
         )}
       </div>
 
@@ -262,9 +294,11 @@ export default function TypingGame() {
         onKeyDown={handleKeyDown}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        value=""
-        onChange={() => {}}
-        className="opacity-0 absolute w-0 h-0 pointer-events-none"
+        value={typed}
+        onChange={handleInput}
+        onPaste={(e) => e.preventDefault()}
+        onDrop={(e) => e.preventDefault()}
+        className="opacity-0 absolute w-px h-px text-base pointer-events-none"
         aria-label="Type the passage"
         autoComplete="off"
         autoCorrect="off"

@@ -224,7 +224,10 @@ export default function TypeGame({
           value={input}
           onChange={(e) => !submitted && setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          disabled={submitted}
+          readOnly={submitted}
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
           placeholder="Type your answer..."
           className={`w-full rounded-xl px-5 py-4 text-lg font-medium bg-black/5 dark:bg-white/5 border outline-none transition-all ${
             !submitted

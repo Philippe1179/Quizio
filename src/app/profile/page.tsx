@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Nav from '@/components/ui/Nav';
 import { useAuth } from '@/context/AuthContext';
-import { getUserScores, getStreak, type ScoreRecord, type StreakInfo } from '@/lib/db';
+import { getUserScores, getStreak, hasPercentScore, type ScoreRecord, type StreakInfo } from '@/lib/db';
 
 function formatDate(date: Date): string {
   const now = new Date();
@@ -25,6 +25,21 @@ function pctColor(pct: number): string {
   if (pct >= 80) return 'text-green-700 dark:text-green-400';
   if (pct >= 50) return 'text-amber-700 dark:text-amber-400';
   return 'text-red-600 dark:text-red-400';
+}
+
+const RECENT_COUNT = 30;
+
+function scoreDetail(s: ScoreRecord): string {
+  if (s.game === 'typing') return 'Typing speed';
+  if (s.game === 'survival') return `${s.score} in a row`;
+  if (s.game === 'flashcard') return `${s.score} / ${s.total} known`;
+  return `${s.score} / ${s.total} correct`;
+}
+
+function scoreValue(s: ScoreRecord): string {
+  if (s.game === 'typing') return `${s.score} WPM`;
+  if (s.game === 'survival') return `${s.score}`;
+  return `${s.pct}%`;
 }
 
 export default function ProfilePage() {
@@ -47,10 +62,11 @@ export default function ProfilePage() {
     ?? user?.email?.[0]?.toUpperCase()
     ?? '?';
 
-  const avgPct = scores.length
-    ? Math.round(scores.reduce((sum, s) => sum + s.pct, 0) / scores.length)
+  const quizScores = scores.filter((s) => hasPercentScore(s.game));
+  const avgPct = quizScores.length
+    ? Math.round(quizScores.reduce((sum, s) => sum + s.pct, 0) / quizScores.length)
     : null;
-  const bestPct = scores.length ? Math.max(...scores.map((s) => s.pct)) : null;
+  const bestPct = quizScores.length ? Math.max(...quizScores.map((s) => s.pct)) : null;
 
   return (
     <div className="min-h-screen">
@@ -103,8 +119,8 @@ export default function ProfilePage() {
           <section className="grid grid-cols-3 gap-4">
             {[
               { label: 'Games played', value: scores.length },
-              { label: 'Average score', value: `${avgPct}%` },
-              { label: 'Best score', value: `${bestPct}%` },
+              { label: 'Average score', value: avgPct === null ? '—' : `${avgPct}%` },
+              { label: 'Best score', value: bestPct === null ? '—' : `${bestPct}%` },
             ].map(({ label, value }) => (
               <div key={label} className="rounded-xl border border-black/10 dark:border-white/10 p-4">
                 <p className="text-2xl font-bold tracking-tight">{value}</p>
@@ -130,7 +146,7 @@ export default function ProfilePage() {
             </div>
           ) : (
             <div className="flex flex-col gap-2">
-              {scores.map((s) => (
+              {scores.slice(0, RECENT_COUNT).map((s) => (
                 <div
                   key={s.id}
                   className="flex items-center justify-between rounded-xl border border-black/10 dark:border-white/10 px-5 py-4"
@@ -138,11 +154,11 @@ export default function ProfilePage() {
                   <div className="min-w-0">
                     <p className="font-medium text-sm truncate">{s.label}</p>
                     <p className="text-xs text-zinc-500 mt-0.5">
-                      {s.score} / {s.total} correct · {formatDate(s.createdAt)}
+                      {scoreDetail(s)} · {formatDate(s.createdAt)}
                     </p>
                   </div>
-                  <span className={`text-2xl font-bold tabular-nums ml-4 flex-shrink-0 ${pctColor(s.pct)}`}>
-                    {s.pct}%
+                  <span className={`text-2xl font-bold tabular-nums ml-4 flex-shrink-0 ${hasPercentScore(s.game) ? pctColor(s.pct) : ''}`}>
+                    {scoreValue(s)}
                   </span>
                 </div>
               ))}

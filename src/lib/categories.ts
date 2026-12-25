@@ -22,6 +22,8 @@ export const categories: Category[] = [
 export const gameModes: GameMode[] = [
   { id: 'quiz',  label: 'Multiple Choice', description: 'Answer questions with 4 options',          path: '/quiz'  },
   { id: 'timed', label: 'Blitz',           description: '10 seconds per question — no mercy',       path: '/timed' },
+  { id: 'type',  label: 'Type the Answer', description: 'No options — type it from memory',         path: '/type' },
+  { id: 'flashcard', label: 'Flashcards',  description: 'Flip through cards at your own pace',      path: '/flashcard' },
 ];
 
 export function getCategoryById(id: string): Category | undefined {
