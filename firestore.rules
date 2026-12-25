@@ -1,0 +1,180 @@
+rules_version = '2';
+
+// Quizio's Firestore rules. Publish changes in Firebase Console:
+// Firestore Database > Rules. Merging this file does not publish it.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function userPath(uid) { return /databases/$(database)/documents/users/$(uid); }
+    function entryPath(date, uid) {
+      return /databases/$(database)/documents/dailyScores/$(date)/entries/$(uid);
+    }
+
+    // Names shown to other players must be the writer's own username, or empty.
+    function isMyName(name) {
+      return name == null || name == get(userPath(request.auth.uid)).data.get('username', null);
+    }
+
+    // date is 'YYYY-MM-DD', in UTC.
+    function dayStart(date) {
+      return timestamp.date(int(date[0:4]), int(date[5:7]), int(date[8:10]));
+    }
+    // Scores count on the day itself, plus an hour for games that run past midnight.
+    function isOpenDay(date) {
+      return date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.time >= dayStart(date)
+        && request.time < dayStart(date) + duration.value(25, 'h');
+    }
+
+    // ── Users ────────────────────────────────────────────────────────────────
+    // Any signed-in player can read these, so they must never hold emails or real names.
+
+    function publicFields() {
+      return ['username', 'createdAt', 'profileVisibility',
+              'currentStreak', 'longestStreak', 'lastDailyDate', 'totalCorrect'];
+    }
+    function dailyFields() {
+      return ['currentStreak', 'longestStreak', 'lastDailyDate', 'totalCorrect'];
+    }
+
+    function validVisibility(d) {
+      return d.get('profileVisibility', 'public') in ['public', 'friends', 'private'];
+    }
+
+    // A username can be set once, and only while claiming it in /usernames.
+    function ownsUsername(uid, name) {
+      return name is string
+        && getAfter(/databases/$(database)/documents/usernames/$(name.lower())).data.uid == uid;
+    }
+
+    // Totals and streaks only move together with that day's first score.
+    function validDailyUpdate(uid, before, after) {
+      let date = after.lastDailyDate;
+      let last = before.get('lastDailyDate', null);
+      let streak = before.get('currentStreak', 0);
+      let next = last == date ? streak
+        : (last != null && dayStart(last) + duration.value(1, 'd') == dayStart(date)) ? streak + 1
+        : 1;
+      let longest = before.get('longestStreak', 0);
+      return isOpenDay(date)
+        && !exists(entryPath(date, uid))
+        && existsAfter(entryPath(date, uid))
+        && after.totalCorrect == before.get('totalCorrect', 0) + getAfter(entryPath(date, uid)).data.score
+        && after.currentStreak == next
+        && after.longestStreak == (next > longest ? next : longest);
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['username', 'createdAt', 'profileVisibility'])
+        && validVisibility(request.resource.data)
+        && (!('username' in request.resource.data) || ownsUsername(uid, request.resource.data.username));
+      allow update: if isMe(uid)
+        && request.resource.data.diff(resource.data).addedKeys()
+             .union(request.resource.data.diff(resource.data).changedKeys()).hasOnly(publicFields())
+        && request.resource.data.diff(resource.data).removedKeys().hasOnly(['email', 'displayName'])
+        && validVisibility(request.resource.data)
+        && (request.resource.data.get('username', null) == resource.data.get('username', null)
+            || (resource.data.get('username', null) == null
+                && ownsUsername(uid, request.resource.data.username)))
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(dailyFields())
+            || validDailyUpdate(uid, resource.data, request.resource.data));
+
+      // Score history follows the profile's privacy setting.
+      match /scores/{scoreId} {
+        allow read: if isMe(uid)
+          || (signedIn() && (
+            get(userPath(uid)).data.get('profileVisibility', 'public') == 'public'
+            || (get(userPath(uid)).data.get('profileVisibility', 'public') == 'friends'
+                && exists(/databases/$(database)/documents/users/$(uid)/friends/$(request.auth.uid)))));
+        allow write: if isMe(uid);
+      }
+
+      match /friends/{friendUid} {
+        allow read, write: if isMe(uid);
+        // Someone can add themselves here only if this user sent them a request.
+        allow create, update: if isMe(friendUid)
+          && exists(/databases/$(database)/documents/users/$(uid)/outgoingRequests/$(friendUid))
+          && isMyName(request.resource.data.username);
+        allow delete: if isMe(friendUid);
+      }
+
+      match /incomingRequests/{fromUid} {
+        allow read, delete: if isMe(uid);
+        allow create: if isMe(fromUid)
+          && request.resource.data.fromUid == fromUid
+          && isMyName(request.resource.data.fromUsername);
+        allow delete: if isMe(fromUid);
+      }
+
+      match /outgoingRequests/{toUid} {
+        allow read, write: if isMe(uid);
+        allow delete: if isMe(toUid);
+      }
+    }
+
+    match /usernames/{name} {
+      allow read: if true;
+      allow create: if signedIn()
+        && name.matches('^[a-z0-9_]{3,20}$')
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(userPath(request.auth.uid)).data.username.lower() == name;
+    }
+
+    // ── Leaderboards ─────────────────────────────────────────────────────────
+
+    // One attempt per day: scores can be created but never changed.
+    match /dailyScores/{date}/entries/{uid} {
+      allow read: if true;
+      allow create: if isMe(uid)
+        && isOpenDay(date)
+        && request.resource.data.keys().hasOnly(
+             ['userId', 'username', 'score', 'total', 'pct', 'timeTaken', 'completedAt'])
+        && request.resource.data.userId == uid
+        && request.resource.data.score is int
+        && request.resource.data.score >= 0
+        && request.resource.data.score <= 10
+        && request.resource.data.total == 10
+        && request.resource.data.pct == request.resource.data.score * 10
+        && request.resource.data.timeTaken is int
+        && request.resource.data.timeTaken >= 5
+        && request.resource.data.completedAt == request.time
+        && isMyName(request.resource.data.username);
+    }
+
+    match /survivalScores/{category}/entries/{uid} {
+      allow read: if true;
+      allow create, update: if isMe(uid)
+        && category in ['countries', 'history', 'science', 'sports', 'pop-culture']
+        && request.resource.data.keys().hasOnly(['userId', 'username', 'score', 'updatedAt'])
+        && request.resource.data.userId == uid
+        && request.resource.data.score is int
+        && request.resource.data.score > 0
+        && request.resource.data.score <= 150
+        && request.resource.data.updatedAt == request.time
+        && isMyName(request.resource.data.username);
+    }
+
+    match /typingScores/{gameId}/entries/{uid} {
+      allow read: if true;
+      allow create, update: if isMe(uid)
+        && gameId == 'global'
+        && request.resource.data.keys().hasOnly(
+             ['userId', 'username', 'wpm', 'accuracy', 'attribution', 'wordCount', 'updatedAt'])
+        && request.resource.data.userId == uid
+        && request.resource.data.wpm is int
+        && request.resource.data.wpm > 0
+        && request.resource.data.wpm <= 250
+        && request.resource.data.accuracy is int
+        && request.resource.data.accuracy >= 0
+        && request.resource.data.accuracy <= 100
+        && request.resource.data.updatedAt == request.time
+        && isMyName(request.resource.data.username);
+    }
+  }
+}
