@@ -5,6 +5,8 @@ import { dailyQuestions, DAILY_EPOCH } from '@/data/dailyQuestions';
 
 const DAY_MS = 86400000;
 const QUESTIONS_PER_DAY = 10;
+// The old ten-question days only ever drew on the first 300 questions.
+const TEN_QUESTION_SLOTS = 30;
 
 // From this date on, a quiz is four questions, easy to hard, and a finale.
 const FINALE_START = '2026-12-25';
@@ -32,8 +34,7 @@ function mod(n: number, m: number): number {
 }
 
 function tenQuestions(dateStr: string): Question[] {
-  const totalSlots = Math.floor(dailyQuestions.length / QUESTIONS_PER_DAY);
-  const slot = mod(daysBetween(DAILY_EPOCH, dateStr), totalSlots);
+  const slot = mod(daysBetween(DAILY_EPOCH, dateStr), TEN_QUESTION_SLOTS);
   return dailyQuestions.slice(slot * QUESTIONS_PER_DAY, (slot + 1) * QUESTIONS_PER_DAY);
 }
 
