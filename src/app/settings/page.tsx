@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Nav from '@/components/ui/Nav';
+import DeleteAccount from '@/components/settings/DeleteAccount';
 import { signOut } from '@/lib/auth';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
@@ -105,6 +106,7 @@ export default function SettingsPage() {
             <button type="button" onClick={() => signOut()} className="min-h-12 rounded-2xl border-[2.5px] border-ink px-5 font-bold hover:bg-soft">
               Sign out
             </button>
+            <DeleteAccount user={user} />
           </section>
         )}
 

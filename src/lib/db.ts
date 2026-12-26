@@ -1,7 +1,9 @@
 import { db } from './firebase';
 import { getTodayUTC } from './daily';
+import { DAILY_EPOCH } from '@/data/dailyQuestions';
+import { categories } from './categories';
 import {
-  collection, doc, getDoc, setDoc, addDoc, getDocs, updateDoc, deleteField,
+  collection, doc, getDoc, type DocumentReference, setDoc, addDoc, getDocs, updateDoc, deleteField,
   query, orderBy, limit, serverTimestamp, runTransaction, writeBatch,
 } from 'firebase/firestore';
 
@@ -18,6 +20,52 @@ export async function ensureUserDoc(uid: string): Promise<void> {
   if ('email' in data || 'displayName' in data) {
     await updateDoc(ref, { email: deleteField(), displayName: deleteField() });
   }
+}
+
+const BATCH_LIMIT = 400;
+
+async function deleteDocs(refs: DocumentReference[]): Promise<void> {
+  for (let i = 0; i < refs.length; i += BATCH_LIMIT) {
+    const batch = writeBatch(db);
+    refs.slice(i, i + BATCH_LIMIT).forEach((ref) => batch.delete(ref));
+    await batch.commit();
+  }
+}
+
+/** Removes everything stored about a player, including their name on other people's lists. */
+export async function deleteUserData(uid: string): Promise<void> {
+  const mine = (name: string) => getDocs(collection(db, 'users', uid, name));
+  const dates: string[] = [];
+  for (let t = Date.parse(DAILY_EPOCH); t <= Date.now(); t += 86400000) {
+    dates.push(new Date(t).toISOString().slice(0, 10));
+  }
+  const publicRefs = [
+    ...dates.map((date) => doc(db, 'dailyScores', date, 'entries', uid)),
+    ...categories.map(({ id }) => doc(db, 'survivalScores', id, 'entries', uid)),
+    doc(db, 'typingScores', 'global', 'entries', uid),
+  ];
+  const [user, scores, friends, incoming, outgoing, ...publicSnaps] = await Promise.all([
+    getDoc(doc(db, 'users', uid)),
+    mine('scores'), mine('friends'), mine('incomingRequests'), mine('outgoingRequests'),
+    ...publicRefs.map((ref) => getDoc(ref)),
+  ]);
+
+  // Other people's lists first. If something fails after this, trying again still works.
+  await deleteDocs([
+    ...friends.docs.map((d) => doc(db, 'users', d.id, 'friends', uid)),
+    ...incoming.docs.map((d) => doc(db, 'users', d.id, 'outgoingRequests', uid)),
+    ...outgoing.docs.map((d) => doc(db, 'users', d.id, 'incomingRequests', uid)),
+  ]);
+  await deleteDocs([scores, friends, incoming, outgoing].flatMap((list) => list.docs.map((d) => d.ref)));
+
+  // The rules only let public scores go along with the player's own record, so
+  // nobody can delete one score to play that day again.
+  const username = user.data()?.username as string | undefined;
+  await deleteDocs([
+    doc(db, 'users', uid),
+    ...(username ? [doc(db, 'usernames', username.toLowerCase())] : []),
+    ...publicSnaps.filter((snap) => snap.exists()).map((snap) => snap.ref),
+  ]);
 }
 
 export interface ScorePayload {
