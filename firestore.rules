@@ -9,6 +9,9 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function isMe(uid) { return signedIn() && request.auth.uid == uid; }
     function userPath(uid) { return /databases/$(database)/documents/users/$(uid); }
+    // Public scores and usernames can only go when the whole account does, so
+    // nobody can delete one score and play that day again.
+    function isDeletingAccount(uid) { return isMe(uid) && !existsAfter(userPath(uid)); }
     function entryPath(date, uid) {
       return /databases/$(database)/documents/dailyScores/$(date)/entries/$(uid);
     }
@@ -84,6 +87,9 @@ service cloud.firestore {
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(dailyFields())
             || validDailyUpdate(uid, resource.data, request.resource.data));
 
+      // Deleting an account.
+      allow delete: if isMe(uid);
+
       // Score history follows the profile's privacy setting.
       match /scores/{scoreId} {
         allow read: if isMe(uid)
@@ -124,6 +130,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid'])
         && request.resource.data.uid == request.auth.uid
         && getAfter(userPath(request.auth.uid)).data.username.lower() == name;
+      allow delete: if isDeletingAccount(resource.data.uid);
     }
 
     // ── Leaderboards ─────────────────────────────────────────────────────────
@@ -144,6 +151,7 @@ service cloud.firestore {
     // One attempt per day: scores can be created but never changed.
     match /dailyScores/{date}/entries/{uid} {
       allow read: if true;
+      allow delete: if isDeletingAccount(uid);
       allow create: if isMe(uid)
         && isOpenDay(date)
         && request.resource.data.keys().hasOnly(
@@ -158,6 +166,7 @@ service cloud.firestore {
 
     match /survivalScores/{category}/entries/{uid} {
       allow read: if true;
+      allow delete: if isDeletingAccount(uid);
       allow create, update: if isMe(uid)
         && category in ['countries', 'history', 'science', 'sports', 'pop-culture']
         && request.resource.data.keys().hasOnly(['userId', 'username', 'score', 'updatedAt'])
@@ -171,6 +180,7 @@ service cloud.firestore {
 
     match /typingScores/{gameId}/entries/{uid} {
       allow read: if true;
+      allow delete: if isDeletingAccount(uid);
       allow create, update: if isMe(uid)
         && gameId == 'global'
         && request.resource.data.keys().hasOnly(

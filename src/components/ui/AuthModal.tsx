@@ -2,9 +2,12 @@
 
 import { useState } from 'react';
 import { X } from 'lucide-react';
-import { signInWithGoogle, signInWithEmail, signUpWithEmail } from '@/lib/auth';
+import { signInWithGoogle, signInWithEmail, signUpWithEmail, resetPassword } from '@/lib/auth';
 
-type Tab = 'signin' | 'signup';
+type Tab = 'signin' | 'signup' | 'reset';
+
+const TITLES: Record<Tab, string> = { signin: 'Welcome back', signup: 'Create account', reset: 'Reset your password' };
+const SUBMIT: Record<Tab, string> = { signin: 'Sign in', signup: 'Create account', reset: 'Email me a link' };
 
 function friendlyError(message: string): string {
   if (message.includes('email-already-in-use')) return 'An account with this email already exists.';
@@ -12,6 +15,7 @@ function friendlyError(message: string): string {
   if (message.includes('wrong-password') || message.includes('invalid-credential')) return 'Incorrect email or password.';
   if (message.includes('weak-password')) return 'Password must be at least 6 characters.';
   if (message.includes('user-not-found')) return 'No account found with this email.';
+  if (message.includes('too-many-requests')) return 'Too many tries. Wait a few minutes and try again.';
   if (message.includes('popup-closed-by-user') || message.includes('cancelled-popup-request')) return '';
   return 'Something went wrong. Please try again.';
 }
@@ -22,11 +26,13 @@ export default function AuthModal({ onClose }: { onClose: () => void }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [sentTo, setSentTo] = useState('');
   const [loading, setLoading] = useState(false);
 
   const switchTab = (t: Tab) => {
     setTab(t);
     setError('');
+    setSentTo('');
   };
 
   const handleGoogle = async () => {
@@ -48,6 +54,11 @@ export default function AuthModal({ onClose }: { onClose: () => void }) {
     setError('');
     setLoading(true);
     try {
+      if (tab === 'reset') {
+        await resetPassword(email.trim());
+        setSentTo(email.trim());
+        return;
+      }
       if (tab === 'signup') {
         await signUpWithEmail(email, password, name.trim() || email.split('@')[0]);
       } else {
@@ -70,83 +81,109 @@ export default function AuthModal({ onClose }: { onClose: () => void }) {
       <div className="relative w-full max-w-sm rounded-2xl border border-line bg-paper p-6 shadow-2xl">
         <button
           onClick={onClose}
+          aria-label="Close"
           className="absolute top-4 right-4 text-muted hover:text-ink transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
 
         <h2 className="text-lg font-bold mb-5">
-          {tab === 'signin' ? 'Welcome back' : 'Create account'}
+          {TITLES[tab]}
         </h2>
 
-        {/* Tabs */}
-        <div className="flex gap-1 mb-5 p-1 bg-soft rounded-xl">
-          {(['signin', 'signup'] as Tab[]).map((t) => (
+        {tab !== 'reset' && (
+          <>
+            {/* Tabs */}
+            <div className="flex gap-1 mb-5 p-1 bg-soft rounded-xl">
+              {(['signin', 'signup'] as const).map((t) => (
+                <button
+                  key={t}
+                  onClick={() => switchTab(t)}
+                  className={`flex-1 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                    tab === t ? 'bg-paper text-ink' : 'text-muted hover:text-ink'
+                  }`}
+                >
+                  {t === 'signin' ? 'Sign in' : 'Sign up'}
+                </button>
+              ))}
+            </div>
+
+            {/* Google */}
             <button
-              key={t}
-              onClick={() => switchTab(t)}
-              className={`flex-1 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                tab === t ? 'bg-paper text-ink' : 'text-muted hover:text-ink'
-              }`}
+              onClick={handleGoogle}
+              disabled={loading}
+              className="w-full flex items-center justify-center gap-3 py-2.5 rounded-xl border border-line bg-paper hover:bg-soft transition-colors font-medium text-sm disabled:opacity-50"
             >
-              {t === 'signin' ? 'Sign in' : 'Sign up'}
+              <GoogleIcon />
+              Continue with Google
             </button>
-          ))}
-        </div>
 
-        {/* Google */}
-        <button
-          onClick={handleGoogle}
-          disabled={loading}
-          className="w-full flex items-center justify-center gap-3 py-2.5 rounded-xl border border-line bg-paper hover:bg-soft transition-colors font-medium text-sm disabled:opacity-50"
-        >
-          <GoogleIcon />
-          Continue with Google
-        </button>
-
-        <div className="flex items-center gap-3 my-4">
-          <div className="h-px flex-1 bg-line" />
-          <span className="text-xs text-muted">or</span>
-          <div className="h-px flex-1 bg-line" />
-        </div>
+            <div className="flex items-center gap-3 my-4">
+              <div className="h-px flex-1 bg-line" />
+              <span className="text-xs text-muted">or</span>
+              <div className="h-px flex-1 bg-line" />
+            </div>
+          </>
+        )}
 
         {/* Email/password form */}
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-          {tab === 'signup' && (
+        {sentTo ? (
+          <p role="status" className="text-muted">
+            If <strong className="break-words text-ink">{sentTo}</strong> has a Quizio password, a reset link is on its way.
+            Check your spam folder too. If you joined with Google, go back and choose Continue with Google.
+          </p>
+        ) : (
+          <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+            {tab === 'reset' && (
+              <p className="text-sm text-muted">Enter the email you signed up with, and we’ll send you a link to set a new one.</p>
+            )}
+            {tab === 'signup' && (
+              <input
+                type="text"
+                placeholder="Your name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full rounded-xl px-4 py-2.5 bg-soft border border-line outline-none focus:border-ink placeholder:text-muted text-sm transition-colors"
+              />
+            )}
             <input
-              type="text"
-              placeholder="Your name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              type="email"
+              placeholder="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
               className="w-full rounded-xl px-4 py-2.5 bg-soft border border-line outline-none focus:border-ink placeholder:text-muted text-sm transition-colors"
             />
-          )}
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            className="w-full rounded-xl px-4 py-2.5 bg-soft border border-line outline-none focus:border-ink placeholder:text-muted text-sm transition-colors"
-          />
-          <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            minLength={6}
-            className="w-full rounded-xl px-4 py-2.5 bg-soft border border-line outline-none focus:border-ink placeholder:text-muted text-sm transition-colors"
-          />
-          {error && <p className="text-sm text-bad">{error}</p>}
+            {tab !== 'reset' && (
+              <input
+                type="password"
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={6}
+                className="w-full rounded-xl px-4 py-2.5 bg-soft border border-line outline-none focus:border-ink placeholder:text-muted text-sm transition-colors"
+              />
+            )}
+            {error && <p className="text-sm text-bad">{error}</p>}
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-2.5 rounded-xl bg-ink text-paper font-medium text-sm hover:opacity-85 disabled:opacity-50 transition-colors"
+            >
+              {loading ? 'Please wait…' : SUBMIT[tab]}
+            </button>
+          </form>
+        )}
+        {tab !== 'signup' && (
           <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-2.5 rounded-xl bg-ink text-paper font-medium text-sm hover:opacity-85 disabled:opacity-50 transition-colors"
+            type="button"
+            onClick={() => switchTab(tab === 'reset' ? 'signin' : 'reset')}
+            className="mt-4 min-h-11 w-full text-sm font-bold underline underline-offset-4"
           >
-            {loading ? 'Please wait…' : tab === 'signin' ? 'Sign in' : 'Create account'}
+            {tab === 'reset' ? 'Back to sign in' : 'Forgot your password?'}
           </button>
-        </form>
+        )}
       </div>
     </div>
   );

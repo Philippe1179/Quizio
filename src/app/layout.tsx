@@ -14,9 +14,14 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 };
 
+const description = "Four questions and a finale, new every day. See who knows more: you or your friends.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://quizio-lilac.vercel.app"),
   title: "Quizio",
-  description: "A daily trivia quiz to play with your friends, plus practice games for geography, history, science and more.",
+  description,
+  openGraph: { title: "Quizio, a daily quiz to play with friends", description, siteName: "Quizio", type: "website" },
+  twitter: { card: "summary_large_image" },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
